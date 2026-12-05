@@ -2,6 +2,7 @@
 # Publie le JEU DE TEST de la refonte : https://faxprodcontact-rgb.github.io/fuze-arena-test/
 # C'est une copie de ce dossier (branche refonte-graphique), HORS LIGNE : pas de base de données,
 # les amis sont des bots. Le vrai jeu (fuze-arena) et sa base ne sont jamais touchés.
+# Le site garde aussi les dossiers ava/ (jeu AVA) et pirates/ (jeu de pirates), publiés à part.
 #   ./refonte/publier-test.sh        → publie en ligne (adresse de test)
 #   ./refonte/publier-test.sh local  → prépare seulement le dossier .jeu-test (à servir sur le Mac)
 set -e
@@ -29,9 +30,11 @@ printf '{"v":"%s"}\n' "$V" > version.json
 sed "s/__V__/$V/g" "$SRC/refonte/essai/fakenet.js" > fakenet.js
 sed "s#<script type=\"module\"#<script type=\"importmap\">{\"imports\":{\"./js/net.js?v=$V\":\"./fakenet.js\"}}</script>\n<script type=\"module\"#" index.html > essai.html
 if [ "$1" = "local" ]; then echo "Jeu de test prêt dans $OUT (version $V)"; exit 0; fi
-# Le site de test héberge aussi le jeu AVA (dossier ava/, publié à part) : on le reprend, sinon le push l'effacerait
+# Le site de test héberge aussi le jeu AVA (dossier ava/, publié à part) et le jeu de pirates (dossier pirates/,
+# publié par le dépôt pirates) : on les reprend, sinon le push les effacerait
 git clone -q --depth 1 https://github.com/faxprodcontact-rgb/fuze-arena-test.git "$OUT/.ancien"
 if [ -d "$OUT/.ancien/ava" ]; then mv "$OUT/.ancien/ava" "$OUT/ava"; fi
+if [ -d "$OUT/.ancien/pirates" ]; then mv "$OUT/.ancien/pirates" "$OUT/pirates"; fi
 # (et ses fichiers à la racine : ava-serveur.json, ses pages de règles ava-confidentialite.html, ava-conditions.html…)
 for f in "$OUT"/.ancien/ava-* "$OUT"/.ancien/google*.html; do [ -e "$f" ] && mv "$f" "$OUT/"; done
 # (google*.html : la preuve de propriété du site pour Google Search Console, à ne jamais supprimer)
