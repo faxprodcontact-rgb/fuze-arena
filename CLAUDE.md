@@ -30,7 +30,8 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   une voix par idée ; les 10 premières (votes, puis la plus récente) ayant au moins 1 voix forment
   le programme.
   La page lit tout, mais n'écrit que par les fonctions `b24_login/ajouter_idee/effacer_idee/donner_voix/cocher`
-  (cocher = marquer une idée du programme comme faite, avec l'heure).
+  (cocher = marquer une idée du programme comme faite, avec l'heure et un classement obligatoire des 3 gars ;
+  la page en tire un classement général : 1er 3 pts, 2e 2 pts, 3e 1 pt).
   Déconnecter tout le monde : changer `b24_reglages.session` (commande en tête de `serveur/bayonne.sql`).
   Mise à jour des téléphones : à chaque changement de `bayonne/index.html`, changer `BUILD` (en haut de la
   page) ET `bayonne/version.json` ; la page se recharge seule si les deux diffèrent.

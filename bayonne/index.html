@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-19.4";
+const BUILD = "2026-12-19.5";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -157,6 +157,27 @@ h2{font-size:30px;margin-bottom:14px}
 .done{margin-top:8px;min-height:40px;padding:4px 14px;border-radius:12px;border:2px solid var(--green);background:transparent;color:var(--green);font-weight:800;font-size:14px;text-align:start}
 .done[aria-pressed=true]{background:var(--green);color:#fff}
 .doneTxt{display:inline-block;margin-top:6px;font-size:14px;font-weight:800;color:var(--green)}
+.podium{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:14px;font-weight:700}
+/* Fenêtre de classement */
+dialog.pod{border:0;border-radius:26px;padding:22px;width:min(440px,calc(100vw - 24px));background:var(--tile);color:var(--ink)}
+dialog.pod::backdrop{background:rgba(20,16,14,.55)}
+dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
+.pick{display:grid;gap:8px;margin:14px 0 6px}
+.pick button{height:56px;border-radius:16px;border:2px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:12px;padding:0 14px;font-weight:800;font-size:17px;text-align:start}
+.pick button[data-pos]{border-color:var(--green);background:light-dark(#e2ece5,#1c2a22)}
+.pick .med{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--tile);flex:none}
+.pick .pl2{margin-inline-start:auto;font-size:13px;font-weight:600;color:var(--mute)}
+.podActs{display:flex;gap:8px;margin-top:14px}
+.podActs .cta{flex:1}
+.linkBtn{background:none;border:0;padding:6px 0;color:var(--mute);font-weight:600;text-decoration:underline}
+.undo{width:100%;margin-top:10px;height:44px;border-radius:14px;border:0;background:var(--bg);color:var(--red);font-weight:700}
+/* Classement des gars */
+.rk{display:grid;gap:8px;margin-top:6px}
+.rk div{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.rk .med{font-size:24px;text-align:center}
+.rk .pts{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px}
+.rk .pts small{font:600 12px "Hanken Grotesk",sans-serif;color:var(--mute);margin-inline-start:4px}
+.rk .sub{display:block;font-size:13px;font-weight:600;color:var(--mute)}
 .cut{display:flex;align-items:center;gap:10px;margin:8px 4px;font-weight:800;color:var(--red);font-size:14px}
 .cut::before,.cut::after{content:"";flex:1;height:2px;background:currentColor;opacity:.5}
 .cut.wide{grid-column:1/-1;margin:4px}
@@ -258,9 +279,23 @@ h2{font-size:30px;margin-bottom:14px}
       <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75">Idées retenues</div><div class="big" id="gH">0 <small>/ 10</small></div><div class="track"><i id="gBar" style="width:0%"></i></div><div class="lbl" id="gDone" style="color:inherit;opacity:.85;margin:10px 0 0"></div></div>
       <div class="t" style="background:var(--cream);border:0"><div class="lbl">Le programme</div><p class="hint" id="planHint" style="color:var(--ink)"></p></div>
     </div>
+    <div class="t" style="margin-bottom:12px"><div class="lbl">Classement des gars · le plus impactant</div><div id="rank"></div></div>
     <div id="plan"></div>
   </section>
 </main>
+
+<dialog class="pod" id="podDlg" aria-labelledby="podTitle">
+  <div class="lbl">Activité faite</div>
+  <h2 id="podTitle"></h2>
+  <p class="hint">Qui a été le plus impactant ? Touche les gars dans l'ordre, du 1<sup>er</sup> au 3<sup>e</sup>.</p>
+  <div class="pick" id="podPick"></div>
+  <button class="linkBtn" type="button" id="podReset">Recommencer</button>
+  <div class="podActs">
+    <button class="btn ghost" type="button" id="podCancel">Annuler</button>
+    <button class="cta" type="button" id="podOk" disabled>Valider</button>
+  </div>
+  <button class="undo" type="button" id="podUndo" hidden>Décocher l'activité (efface l'heure et le classement)</button>
+</dialog>
 </div>
 
 <script type="module">
@@ -298,7 +333,9 @@ const colorOf = n => { let h = 0; for (const ch of key(n)) h = (h*31 + ch.charCo
 
 // --- Comptes (fixes : voir serveur/bayonne.sql) ---
 const NAMES = { guillaume:"Guillaume", loic:"Loïc", simon:"Simon", romane:"Romane", sarah:"Sarah", ilona:"Ilona" };
-const TOP = 10;  // les 10 premières idées forment le programme
+const TOP = 10;
+const GARS = ["guillaume", "loic", "simon"];      // classés à chaque activité faite
+const MED = ["🥇", "🥈", "🥉"], PTS = [3, 2, 1];   // points : 1er 3, 2e 2, 3e 1  // les 10 premières idées forment le programme
 const normPass = p => String(p||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"");
 let acc = null; try { acc = JSON.parse(localStorage.getItem("b24-compte") || "null"); } catch(e) {}
 if (acc && !acc.session) { acc = null; try { localStorage.removeItem("b24-compte"); } catch(e) {} }  // connexions d'avant : on redemande
@@ -419,14 +456,24 @@ function render(){
     const check = !(keep || done) ? ""
       : acc ? `<button class="done" type="button" data-done="${esc(a.id)}" aria-pressed="${done}">${done ? `✓ Fait ${esc(fmtDone(a.done_at))}` : "☐ Marquer comme fait"}</button>`
       : done ? `<span class="doneTxt">✓ Fait ${esc(fmtDone(a.done_at))}</span>` : "";
+    const pod = done && a.podium?.length ? `<div class="podium">${a.podium.map((k,j) => `<span>${MED[j]} ${esc(NAMES[k]||k)}</span>`).join("")}</div>` : "";
     html += `<div class="pr ${keep?"in":"out"}${done?" fait":""}"><div class="rank">${i+1}</div>
-      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div>${check}</div>
+      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div>${check}${pod}</div>
       <div class="score">${n}<small>voix</small></div></div>`;
   });
   $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme (il faut au moins 1 voix). À égalité, la plus récente passe devant.";
   $("gH").innerHTML = `${nKeep} <small>/ ${TOP}</small>`;
   $("gBar").style.width = (nKeep/TOP*100) + "%";
   $("gDone").textContent = nKeep ? (nDone ? `${nDone} sur ${nKeep} déjà fait${nDone>1?"es":"e"}` : "Rien de fait pour l'instant") : "";
+  // Classement général des gars : points cumulés sur les activités faites
+  const tot = Object.fromEntries(GARS.map(k => [k, { pts: 0, med: [0,0,0] }]));
+  let nPod = 0;
+  for (const a of acts) if (a.done_at && a.podium?.length === 3) { nPod++; a.podium.forEach((k,j) => { if (tot[k]) { tot[k].pts += PTS[j]; tot[k].med[j]++; } }); }
+  const order = [...GARS].sort((x,y) => tot[y].pts - tot[x].pts || tot[y].med[0] - tot[x].med[0] || tot[y].med[1] - tot[x].med[1]);
+  $("rank").innerHTML = !nPod ? `<p class="hint">Le classement se remplira quand vous cocherez des activités dans le programme.</p>`
+    : `<div class="rk">${order.map((k,j) => { const t = tot[k], same = j > 0 && t.pts === tot[order[j-1]].pts && t.med[0] === tot[order[j-1]].med[0] && t.med[1] === tot[order[j-1]].med[1];
+        return `<div><span class="med">${same ? "=" : MED[j]}</span><span>${esc(NAMES[k])}<span class="sub">${t.med.map((m,i) => `${MED[i]} ${m}`).join("  ")}</span></span><span class="pts">${t.pts}<small>pt${t.pts>1?"s":""}</small></span></div>`; }).join("")}</div>
+       <p class="hint" style="margin-top:8px">Sur ${nPod} activité${nPod>1?"s":""} faite${nPod>1?"s":""} · 1<sup>er</sup> = 3 pts, 2<sup>e</sup> = 2 pts, 3<sup>e</sup> = 1 pt.</p>`;
   $("plan").innerHTML = !ok ? "" : ranked.length ? `<div class="pl">${html}</div>` : `<div class="empty">Le programme apparaîtra ici.</div>`;
 }
 
@@ -464,16 +511,7 @@ const lost = err => /session expir|incorrect/i.test(err?.message || "");
 document.addEventListener("click", async e => {
   const del = e.target.closest("[data-del]"), vb = e.target.closest("[data-vote]"), db = e.target.closest("[data-done]");
   if (!sb || !acc || busy || !(del || vb || db)) return;
-  if (db) {
-    const a = acts.find(x => x.id === db.dataset.done); if (!a) return;
-    const on = !a.done_at;
-    if (!on && !confirm(`Décocher « ${a.title} » ? L'heure sera effacée.`)) return;
-    busy = true; db.disabled = true;
-    const { error } = await sb.rpc("b24_cocher", { ...auth(), p_id: a.id, p_done: on });
-    if (lost(error)) kick(); else if (error) oops("Impossible de cocher", error);
-    else { a.done_at = on ? new Date().toISOString() : null; a.done_by = on ? acc.name : null; }
-    busy = false; render(); if (!error) refresh("a");
-  }
+  if (db) { const a = acts.find(x => x.id === db.dataset.done); if (a) openPodium(a); }
   if (del) {
     const a = acts.find(x => x.id === del.dataset.del);
     if (!a || !confirm(`Supprimer « ${a.title} » ?`)) return;
@@ -492,6 +530,43 @@ document.addEventListener("click", async e => {
     busy = false; render();
   }
 });
+
+// --- Fenêtre « activité faite » : classer les 3 gars ---
+let podAct = null, podOrder = [];
+function drawPick(){
+  $("podPick").innerHTML = GARS.map(k => { const j = podOrder.indexOf(k);
+    return `<button type="button" data-g="${k}" ${j >= 0 ? `data-pos="${j}"` : ""}><span class="med">${j >= 0 ? MED[j] : ""}</span>${esc(NAMES[k])}<span class="pl2">${j >= 0 ? `${j+1}${j ? "e" : "er"}` : "à classer"}</span></button>`; }).join("");
+  $("podOk").disabled = podOrder.length !== 3;
+}
+function openPodium(a){
+  podAct = a; podOrder = a.done_at && a.podium?.length === 3 ? [...a.podium] : [];
+  $("podTitle").textContent = a.title;
+  $("podUndo").hidden = !a.done_at;
+  $("podOk").textContent = a.done_at ? "Enregistrer" : "Valider";
+  drawPick(); $("podDlg").showModal();
+}
+$("podPick").addEventListener("click", e => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  const k = b.dataset.g, j = podOrder.indexOf(k);
+  if (j >= 0) podOrder = podOrder.slice(0, j);          // retoucher un gars classé : on reprend à partir de lui
+  else { podOrder.push(k); if (podOrder.length === 2) podOrder.push(GARS.find(g => !podOrder.includes(g))); }
+  drawPick();
+});
+$("podReset").onclick = () => { podOrder = []; drawPick(); };
+$("podCancel").onclick = () => $("podDlg").close();
+async function saveDone(on){
+  const a = podAct; if (!a || busy) return;
+  busy = true; $("podOk").disabled = $("podUndo").disabled = true;
+  const { error } = await sb.rpc("b24_cocher", { ...auth(), p_id: a.id, p_done: on, p_podium: on ? podOrder : null });
+  busy = false; $("podUndo").disabled = false; $("podDlg").close();
+  if (lost(error)) return kick();
+  if (error) return oops("Impossible d'enregistrer", error);
+  if (on) { a.done_at ||= new Date().toISOString(); a.done_by ||= acc.name; a.podium = [...podOrder]; }
+  else { a.done_at = a.done_by = a.podium = null; }
+  render(); refresh("a");
+}
+$("podOk").onclick = () => saveDone(true);
+$("podUndo").onclick = () => { if (confirm(`Décocher « ${podAct?.title} » ? L'heure et le classement seront effacés.`)) saveDone(false); };
 
 $("propForm").addEventListener("submit", async e => {
   e.preventDefault();

@@ -146,21 +146,30 @@ begin
   end if;
 end $$;
 
--- Programme : cocher une idée comme faite (heure enregistrée par la base).
+-- Programme : cocher une idée comme faite (heure enregistrée par la base) en classant
+-- les 3 gars du plus impactant au moins impactant (podium = ['loic','simon','guillaume'], 1er d'abord).
 alter table b24_activites add column if not exists done_at timestamptz;
 alter table b24_activites add column if not exists done_by text;
-create or replace function b24_cocher(p_key text, p_pass text, p_session text, p_id text, p_done boolean)
+alter table b24_activites add column if not exists podium text[];
+drop function if exists b24_cocher(text,text,text,text,boolean);
+create or replace function b24_cocher(p_key text, p_pass text, p_session text, p_id text, p_done boolean, p_podium text[] default null)
 returns void language plpgsql security definer set search_path = public, extensions as $$
 declare c b24_comptes := b24_compte(p_key, p_pass);
 begin
   perform b24_session_ok(p_session);
   if p_done then
-    update b24_activites set done_at = now(), done_by = c.name where id = p_id and done_at is null;
+    if p_podium is null or cardinality(p_podium) <> 3
+       or (select array_agg(x order by x) from unnest(p_podium) x) <> array['guillaume','loic','simon'] then
+      raise exception 'Classe les 3 gars (Guillaume, Loïc, Simon) pour valider';
+    end if;
+    update b24_activites set done_at = coalesce(done_at, now()), done_by = coalesce(done_by, c.name), podium = p_podium
+    where id = p_id;
   else
-    update b24_activites set done_at = null, done_by = null where id = p_id;
+    update b24_activites set done_at = null, done_by = null, podium = null where id = p_id;
   end if;
+  if not found then raise exception 'Activité introuvable'; end if;
 end $$;
-grant execute on function b24_cocher(text,text,text,text,boolean) to anon, authenticated;
+grant execute on function b24_cocher(text,text,text,text,boolean,text[]) to anon, authenticated;
 
 -- Anciens noms (pages ouvertes avant le 19/12/2026) : refusent tout.
 create or replace function b24_proposer(p_key text, p_pass text, p_id text, p_title text,
