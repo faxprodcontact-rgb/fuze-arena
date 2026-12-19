@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-19.6";
+const BUILD = "2026-12-19.7";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -270,7 +270,7 @@ dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
       <div class="t" style="background:var(--cream);border:0">
         <h2>Comment ça marche</h2>
         <ol class="steps">
-          <li><span>Propose tes idées ici : <b>4 maximum</b> pour les gars, <b>2 maximum</b> pour les filles.</span></li>
+          <li><span>Propose tes idées ici : <b>5 maximum</b> pour les gars, <b>3 maximum</b> pour les filles.</span></li>
           <li><span>Dans <b>Idées et votes</b>, vote pour toutes les idées qui te plaisent (<b>une voix par idée</b>).</span></li>
           <li><span>Les <b>10 idées</b> qui ont le plus de voix (au moins 1) forment le <b>Programme</b>. Les autres sont grisées.</span></li>
         </ol>

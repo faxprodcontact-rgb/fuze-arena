@@ -31,12 +31,12 @@ create table if not exists b24_comptes (
 alter table b24_comptes enable row level security;   -- aucune règle : illisible depuis la page
 
 insert into b24_comptes (key, name, role, max_props, pass_hash) values
-  ('guillaume','Guillaume','gars', 4, extensions.crypt('guillaume2026', extensions.gen_salt('bf'))),
-  ('loic',     'Loïc',     'gars', 4, extensions.crypt('loic2026',      extensions.gen_salt('bf'))),
-  ('simon',    'Simon',    'gars', 4, extensions.crypt('simon2026',     extensions.gen_salt('bf'))),
-  ('romane',   'Romane',   'fille',2, extensions.crypt('romane2026',    extensions.gen_salt('bf'))),
-  ('sarah',    'Sarah',    'fille',2, extensions.crypt('sarah2026',     extensions.gen_salt('bf'))),
-  ('ilona',    'Ilona',    'fille',2, extensions.crypt('ilona2026',     extensions.gen_salt('bf')))
+  ('guillaume','Guillaume','gars', 5, extensions.crypt('guillaume2026', extensions.gen_salt('bf'))),
+  ('loic',     'Loïc',     'gars', 5, extensions.crypt('loic2026',      extensions.gen_salt('bf'))),
+  ('simon',    'Simon',    'gars', 5, extensions.crypt('simon2026',     extensions.gen_salt('bf'))),
+  ('romane',   'Romane',   'fille',3, extensions.crypt('romane2026',    extensions.gen_salt('bf'))),
+  ('sarah',    'Sarah',    'fille',3, extensions.crypt('sarah2026',     extensions.gen_salt('bf'))),
+  ('ilona',    'Ilona',    'fille',3, extensions.crypt('ilona2026',     extensions.gen_salt('bf')))
 on conflict (key) do update set name = excluded.name, role = excluded.role, max_props = excluded.max_props;
 
 -- Idées

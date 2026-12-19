@@ -26,7 +26,7 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
 - `bayonne/` : « 24 h à Bayonne », propositions d'activités et votes entre potes. Installable sur
   l'écran d'accueil (`bayonne/manifest.webmanifest`, icônes dans `bayonne/icons/`). Données dans le
   même projet Supabase que le jeu, tables `b24_comptes`, `b24_activites`, `b24_votes`
-  (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 4 idées, filles 2 ;
+  (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 5 idées, filles 3 ;
   une voix par idée ; les 10 premières (votes, puis la plus récente) ayant au moins 1 voix forment
   le programme.
   La page lit tout, mais n'écrit que par les fonctions `b24_login/ajouter_idee/effacer_idee/donner_voix/cocher`
