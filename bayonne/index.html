@@ -286,6 +286,7 @@ const NAMES = { guillaume:"Guillaume", loic:"Loïc", simon:"Simon", romane:"Roma
 const TOP = 10;  // les 10 premières idées forment le programme
 const normPass = p => String(p||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"");
 let acc = null; try { acc = JSON.parse(localStorage.getItem("b24-compte") || "null"); } catch(e) {}
+if (acc && !acc.session) { acc = null; try { localStorage.removeItem("b24-compte"); } catch(e) {} }  // connexions d'avant : on redemande
 let justAdded = false, sb = null, acts = [], votes = [], loaded = {a:false,v:false}, busy = false, seen = null, isLive = false, loginErr = "";
 
 function setAcc(a){
@@ -313,12 +314,16 @@ $("whoForm").addEventListener("submit", async e => {
   if (error || !data?.length) { loginErr = /incorrect/i.test(error?.message||"") ? "Prénom ou mot de passe incorrect." : "Connexion impossible : " + frErr(error); drawWho(); $("name").value = $("name").value || ""; return; }
   loginErr = ""; setAcc({ ...data[0], pass: p });
 });
-// Revérifie le compte gardé sur le téléphone (mot de passe changé, etc.)
+// Revérifie le compte gardé sur le téléphone : si la session a été remise à zéro
+// (tout le monde déconnecté) ou le mot de passe changé, on redemande la connexion.
+function kick(){ loginErr = "Tu as été déconnecté, reconnecte-toi."; setAcc(null); }
 async function checkAcc(){
   if (!acc || !sb) return;
   const { data, error } = await sb.rpc("b24_login", { p_key: acc.key, p_pass: acc.pass });
-  if (error && /incorrect/i.test(error.message)) { loginErr = "Reconnecte-toi."; setAcc(null); }
-  else if (data?.length) { const d = data[0]; if (d.max_props !== acc.max_props || d.role !== acc.role) setAcc({ ...d, pass: acc.pass }); }
+  if (error) { if (/incorrect/i.test(error.message)) kick(); return; }
+  const d = data?.[0]; if (!d) return;
+  if (d.session !== acc.session) kick();
+  else if (d.max_props !== acc.max_props || d.role !== acc.role) setAcc({ ...d, pass: acc.pass });
 }
 
 function show(v){
@@ -406,7 +411,7 @@ function status(t, kind){ const s = $("status"); s.textContent = t; s.className 
 function frErr(err){
   const m = (err && err.message) || String(err);
   if (/failed to fetch|network|load failed/i.test(m)) return "Pas de connexion internet.";
-  if (/incorrect/i.test(m)) return "Ton compte n'est plus reconnu, reconnecte-toi.";
+  if (/incorrect|session expir/i.test(m)) return "Ta connexion n'est plus valable, reconnecte-toi.";
   return m;
 }
 function oops(prefix, err){ status(prefix + " : " + frErr(err), "err"); setTimeout(() => { if (isLive) status("En direct", "live"); }, 5000); }
@@ -431,7 +436,8 @@ async function refresh(which){
 }
 
 // --- Actions (vérifiées par la base : mot de passe, nombre d'idées, une voix par idée) ---
-const auth = () => ({ p_key: acc.key, p_pass: acc.pass });
+const auth = () => ({ p_key: acc.key, p_pass: acc.pass, p_session: acc.session });
+const lost = err => /session expir|incorrect/i.test(err?.message || "");
 document.addEventListener("click", async e => {
   const del = e.target.closest("[data-del]"), vb = e.target.closest("[data-vote]");
   if (!sb || !acc || busy || !(del || vb)) return;
@@ -439,16 +445,16 @@ document.addEventListener("click", async e => {
     const a = acts.find(x => x.id === del.dataset.del);
     if (!a || !confirm(`Supprimer « ${a.title} » ?`)) return;
     busy = true; del.disabled = true;
-    const { error } = await sb.rpc("b24_supprimer", { ...auth(), p_id: a.id });
-    if (error) oops("Suppression impossible", error);
+    const { error } = await sb.rpc("b24_effacer_idee", { ...auth(), p_id: a.id });
+    if (lost(error)) kick(); else if (error) oops("Suppression impossible", error);
     else { acts = acts.filter(x => x.id !== a.id); votes = votes.filter(v => v.activity_id !== a.id); }
     busy = false; render();
   }
   if (vb) {
     const id = vb.dataset.vote, on = !myVotes().has(id);
     busy = true; vb.disabled = true;
-    const { error } = await sb.rpc("b24_voter", { ...auth(), p_id: id, p_on: on });
-    if (error) oops("Vote non enregistré", error);
+    const { error } = await sb.rpc("b24_donner_voix", { ...auth(), p_id: id, p_on: on });
+    if (lost(error)) kick(); else if (error) oops("Vote non enregistré", error);
     else votes = on ? [...votes, { voter: acc.key, activity_id: id }] : votes.filter(v => !(v.voter === acc.key && v.activity_id === id));
     busy = false; render();
   }
@@ -463,8 +469,8 @@ $("propForm").addEventListener("submit", async e => {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     title, dur: +$("pDur").value, moment: $("pWhen").value, note: $("pNote").value.trim()
   };
-  const { error } = await sb.rpc("b24_proposer", { ...auth(), p_id: row.id, p_title: row.title, p_dur: row.dur, p_moment: row.moment, p_note: row.note });
-  if (error) oops("Proposition non enregistrée", error);
+  const { error } = await sb.rpc("b24_ajouter_idee", { ...auth(), p_id: row.id, p_title: row.title, p_dur: row.dur, p_moment: row.moment, p_note: row.note });
+  if (lost(error)) kick(); else if (error) oops("Proposition non enregistrée", error);
   else {
     acts = [...acts, { ...row, author: acc.name, author_key: acc.key, at: new Date().toISOString() }];
     justAdded = true; clearTimeout(window.__ja); window.__ja = setTimeout(() => { justAdded = false; render(); }, 6000);
@@ -521,6 +527,7 @@ drawWho(); render();
     sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
   } catch(err) { status("Impossible de charger l'appli : vérifie ta connexion.", "err"); return; }
   await refresh();
+  checkAcc();
   sb.channel("b24")
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_activites" }, () => refresh("a"))
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_votes" }, () => refresh("v"))
@@ -531,7 +538,8 @@ drawWho(); render();
     });
   // Filet de sécurité (téléphone en veille, réseau coupé) : on recharge de temps en temps.
   setInterval(() => { if (!document.hidden && !isLive) refresh(); }, 15000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); checkAcc(); } });
+  setInterval(() => { if (!document.hidden) checkAcc(); }, 60000);
 })();
 </script>
 </body>

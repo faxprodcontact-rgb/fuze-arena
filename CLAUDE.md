@@ -29,7 +29,8 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 4 idées, filles 2 ;
   une voix par idée ; les 10 premières (votes, puis la plus récente) ayant au moins 1 voix forment
   le programme.
-  La page lit tout, mais n'écrit que par les fonctions `b24_login/proposer/supprimer/voter`.
+  La page lit tout, mais n'écrit que par les fonctions `b24_login/ajouter_idee/effacer_idee/donner_voix`.
+  Déconnecter tout le monde : changer `b24_reglages.session` (commande en tête de `serveur/bayonne.sql`).
 
 ## Publier une mise à jour
 

@@ -8,12 +8,16 @@
 --  Tout le monde peut voter une fois pour chaque idée.
 --
 --  Tout le monde peut LIRE. Pour ÉCRIRE (proposer, voter, supprimer), la page
---  passe par les fonctions b24_* ci-dessous, qui vérifient le mot de passe et
---  les règles. Les tables elles-mêmes sont fermées en écriture.
+--  passe par les fonctions b24_* ci-dessous, qui vérifient le mot de passe, la
+--  session et les règles. Les tables elles-mêmes sont fermées en écriture.
+--
+--  Déconnecter tout le monde (chacun devra retaper prénom + mot de passe) :
+--    update b24_reglages set session = encode(extensions.gen_random_bytes(6), 'hex');
 --
 --  Pour tout effacer après le week-end :
---    drop table b24_votes, b24_activites, b24_comptes cascade;
---    drop function b24_compte, b24_login, b24_proposer, b24_supprimer, b24_voter;
+--    drop table b24_votes, b24_activites, b24_comptes, b24_reglages cascade;
+--    drop function b24_compte, b24_session_ok, b24_login, b24_ajouter_idee, b24_effacer_idee,
+--      b24_donner_voix, b24_proposer, b24_supprimer, b24_voter;
 -- =====================================================================
 
 -- Comptes
@@ -66,7 +70,16 @@ create table b24_votes (
 alter table b24_votes enable row level security;
 create policy b24_vote_lire on b24_votes for select to anon, authenticated using (true);
 
--- Vérifie prénom + mot de passe, renvoie le compte (ou une erreur).
+-- Session commune : la changer déconnecte tout le monde (voir en bas).
+create table if not exists b24_reglages (
+  id int primary key default 1 check (id = 1),
+  session text not null
+);
+alter table b24_reglages enable row level security;   -- aucune règle : illisible depuis la page
+insert into b24_reglages (id, session) values (1, encode(extensions.gen_random_bytes(6), 'hex'))
+on conflict (id) do nothing;
+
+-- Vérifie prénom + mot de passe, renvoie le compte (ou une erreur). Interne.
 create or replace function b24_compte(p_key text, p_pass text) returns b24_comptes
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare c b24_comptes;
@@ -79,19 +92,31 @@ begin
 end $$;
 revoke all on function b24_compte(text, text) from public, anon, authenticated;
 
-create or replace function b24_login(p_key text, p_pass text)
-returns table (key text, name text, role text, max_props int)
+-- Vérifie la session. Interne.
+create or replace function b24_session_ok(p_session text) returns void
+language plpgsql stable security definer set search_path = public, extensions as $$
+begin
+  if p_session is distinct from (select session from b24_reglages where id = 1) then
+    raise exception 'Session expirée : reconnecte-toi';
+  end if;
+end $$;
+revoke all on function b24_session_ok(text) from public, anon, authenticated;
+
+drop function if exists b24_login(text, text);
+create function b24_login(p_key text, p_pass text)
+returns table (key text, name text, role text, max_props int, session text)
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare c b24_comptes := b24_compte(p_key, p_pass);
 begin
-  return query select c.key, c.name, c.role, c.max_props;
+  return query select c.key, c.name, c.role, c.max_props, (select r.session from b24_reglages r where r.id = 1);
 end $$;
 
-create or replace function b24_proposer(p_key text, p_pass text, p_id text, p_title text,
-                                         p_dur numeric, p_moment text, p_note text)
+create or replace function b24_ajouter_idee(p_key text, p_pass text, p_session text, p_id text, p_title text,
+                                             p_dur numeric, p_moment text, p_note text)
 returns void language plpgsql security definer set search_path = public, extensions as $$
 declare c b24_comptes := b24_compte(p_key, p_pass);
 begin
+  perform b24_session_ok(p_session);
   perform pg_advisory_xact_lock(hashtext('b24:' || c.key));
   if (select count(*) from b24_activites where author_key = c.key) >= c.max_props then
     raise exception 'Maximum % propositions pour toi', c.max_props;
@@ -100,18 +125,20 @@ begin
   values (p_id, trim(p_title), p_dur, p_moment, coalesce(trim(p_note), ''), c.name, c.key);
 end $$;
 
-create or replace function b24_supprimer(p_key text, p_pass text, p_id text)
+create or replace function b24_effacer_idee(p_key text, p_pass text, p_session text, p_id text)
 returns void language plpgsql security definer set search_path = public, extensions as $$
 declare c b24_comptes := b24_compte(p_key, p_pass);
 begin
+  perform b24_session_ok(p_session);
   delete from b24_activites where id = p_id and author_key = c.key;
   if not found then raise exception 'Tu ne peux supprimer que tes propres idées'; end if;
 end $$;
 
-create or replace function b24_voter(p_key text, p_pass text, p_id text, p_on boolean)
+create or replace function b24_donner_voix(p_key text, p_pass text, p_session text, p_id text, p_on boolean)
 returns void language plpgsql security definer set search_path = public, extensions as $$
 declare c b24_comptes := b24_compte(p_key, p_pass);
 begin
+  perform b24_session_ok(p_session);
   if p_on then
     insert into b24_votes (voter, activity_id) values (c.key, p_id) on conflict do nothing;
   else
@@ -119,8 +146,21 @@ begin
   end if;
 end $$;
 
-grant execute on function b24_login(text,text), b24_proposer(text,text,text,text,numeric,text,text),
-  b24_supprimer(text,text,text), b24_voter(text,text,text,boolean) to anon, authenticated;
+-- Anciens noms (pages ouvertes avant le 19/12/2026) : refusent tout.
+create or replace function b24_proposer(p_key text, p_pass text, p_id text, p_title text,
+                                         p_dur numeric, p_moment text, p_note text)
+returns void language plpgsql as $$ begin raise exception 'Nouvelle version : recharge la page et reconnecte-toi'; end $$;
+create or replace function b24_supprimer(p_key text, p_pass text, p_id text)
+returns void language plpgsql as $$ begin raise exception 'Nouvelle version : recharge la page et reconnecte-toi'; end $$;
+create or replace function b24_voter(p_key text, p_pass text, p_id text, p_on boolean)
+returns void language plpgsql as $$ begin raise exception 'Nouvelle version : recharge la page et reconnecte-toi'; end $$;
+
+grant execute on function b24_login(text,text),
+  b24_ajouter_idee(text,text,text,text,text,numeric,text,text),
+  b24_effacer_idee(text,text,text,text),
+  b24_donner_voix(text,text,text,text,boolean),
+  b24_proposer(text,text,text,text,numeric,text,text), b24_supprimer(text,text,text), b24_voter(text,text,text,boolean)
+  to anon, authenticated;
 
 -- Synchro en direct.
 do $$ begin
