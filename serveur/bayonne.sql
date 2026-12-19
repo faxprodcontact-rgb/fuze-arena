@@ -17,7 +17,7 @@
 --  Pour tout effacer après le week-end :
 --    drop table b24_votes, b24_activites, b24_comptes, b24_reglages cascade;
 --    drop function b24_compte, b24_session_ok, b24_login, b24_ajouter_idee, b24_effacer_idee,
---      b24_donner_voix, b24_proposer, b24_supprimer, b24_voter;
+--      b24_donner_voix, b24_cocher, b24_proposer, b24_supprimer, b24_voter;
 -- =====================================================================
 
 -- Comptes
@@ -145,6 +145,22 @@ begin
     delete from b24_votes where voter = c.key and activity_id = p_id;
   end if;
 end $$;
+
+-- Programme : cocher une idée comme faite (heure enregistrée par la base).
+alter table b24_activites add column if not exists done_at timestamptz;
+alter table b24_activites add column if not exists done_by text;
+create or replace function b24_cocher(p_key text, p_pass text, p_session text, p_id text, p_done boolean)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  if p_done then
+    update b24_activites set done_at = now(), done_by = c.name where id = p_id and done_at is null;
+  else
+    update b24_activites set done_at = null, done_by = null where id = p_id;
+  end if;
+end $$;
+grant execute on function b24_cocher(text,text,text,text,boolean) to anon, authenticated;
 
 -- Anciens noms (pages ouvertes avant le 19/12/2026) : refusent tout.
 create or replace function b24_proposer(p_key text, p_pass text, p_id text, p_title text,

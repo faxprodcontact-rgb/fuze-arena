@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-19.3";
+const BUILD = "2026-12-19.4";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -152,6 +152,11 @@ h2{font-size:30px;margin-bottom:14px}
 .pr.in .rank{background:var(--green);color:#fff}
 .score{text-align:end;font-family:Anton,Impact,sans-serif;font-size:26px}
 .score small{display:block;font:400 12px "Hanken Grotesk",sans-serif;color:var(--mute)}
+.pr.fait{background:light-dark(#e2ece5,#1c2a22);border-color:transparent}
+.pr.fait b{text-decoration:line-through;text-decoration-thickness:2px}
+.done{margin-top:8px;min-height:40px;padding:4px 14px;border-radius:12px;border:2px solid var(--green);background:transparent;color:var(--green);font-weight:800;font-size:14px;text-align:start}
+.done[aria-pressed=true]{background:var(--green);color:#fff}
+.doneTxt{display:inline-block;margin-top:6px;font-size:14px;font-weight:800;color:var(--green)}
 .cut{display:flex;align-items:center;gap:10px;margin:8px 4px;font-weight:800;color:var(--red);font-size:14px}
 .cut::before,.cut::after{content:"";flex:1;height:2px;background:currentColor;opacity:.5}
 .cut.wide{grid-column:1/-1;margin:4px}
@@ -250,7 +255,7 @@ h2{font-size:30px;margin-bottom:14px}
 
   <section id="v-programme" hidden>
     <div class="planTop">
-      <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75">Idées retenues</div><div class="big" id="gH">0 <small>/ 10</small></div><div class="track"><i id="gBar" style="width:0%"></i></div></div>
+      <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75">Idées retenues</div><div class="big" id="gH">0 <small>/ 10</small></div><div class="track"><i id="gBar" style="width:0%"></i></div><div class="lbl" id="gDone" style="color:inherit;opacity:.85;margin:10px 0 0"></div></div>
       <div class="t" style="background:var(--cream);border:0"><div class="lbl">Le programme</div><p class="hint" id="planHint" style="color:var(--ink)"></p></div>
     </div>
     <div id="plan"></div>
@@ -359,6 +364,11 @@ function tally(){
 const kept = (c, a, i) => i < TOP && (c[a.id]||0) > 0;
 function ranking(c){ return [...acts].sort((a,b) => (c[b.id]||0)-(c[a.id]||0) || Date.parse(b.at||0)-Date.parse(a.at||0)); }
 const dots = (n, max) => Array.from({length:max},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+// « à 14 h 32 » aujourd'hui, sinon « samedi à 14 h 32 » (heure du téléphone)
+function fmtDone(iso){
+  const d = new Date(iso), t = `${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`;
+  return d.toDateString() === new Date().toDateString() ? `à ${t}` : `${d.toLocaleDateString("fr-FR", { weekday: "long" })} à ${t}`;
+}
 const plural = (n, w) => `${n} ${w}${n>1?"s":""}`;
 
 function render(){
@@ -400,18 +410,23 @@ function render(){
   if (ok) seen = new Set(acts.map(a => a.id));
 
   const voters = [...new Set(votes.map(v => NAMES[v.voter] || v.voter))];
-  let html = "", cutP = false, nKeep = 0;
+  let html = "", cutP = false, nKeep = 0, nDone = 0;
   ranked.forEach((a,i) => {
-    const n = c[a.id]||0, keep = kept(c, a, i);
+    const n = c[a.id]||0, keep = kept(c, a, i), done = !!a.done_at;
     if (!keep && !cutP) { html += `<div class="cut">Non retenues</div>`; cutP = true; }
-    if (keep) nKeep++;
-    html += `<div class="pr ${keep?"in":"out"}"><div class="rank">${i+1}</div>
-      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div></div>
+    if (keep) { nKeep++; if (done) nDone++; }
+    // Case « fait » : pour les idées retenues (et celles déjà cochées, au cas où elles seraient sorties du top 10)
+    const check = !(keep || done) ? ""
+      : acc ? `<button class="done" type="button" data-done="${esc(a.id)}" aria-pressed="${done}">${done ? `✓ Fait ${esc(fmtDone(a.done_at))}` : "☐ Marquer comme fait"}</button>`
+      : done ? `<span class="doneTxt">✓ Fait ${esc(fmtDone(a.done_at))}</span>` : "";
+    html += `<div class="pr ${keep?"in":"out"}${done?" fait":""}"><div class="rank">${i+1}</div>
+      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div>${check}</div>
       <div class="score">${n}<small>voix</small></div></div>`;
   });
   $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme (il faut au moins 1 voix). À égalité, la plus récente passe devant.";
   $("gH").innerHTML = `${nKeep} <small>/ ${TOP}</small>`;
   $("gBar").style.width = (nKeep/TOP*100) + "%";
+  $("gDone").textContent = nKeep ? (nDone ? `${nDone} sur ${nKeep} déjà fait${nDone>1?"es":"e"}` : "Rien de fait pour l'instant") : "";
   $("plan").innerHTML = !ok ? "" : ranked.length ? `<div class="pl">${html}</div>` : `<div class="empty">Le programme apparaîtra ici.</div>`;
 }
 
@@ -447,8 +462,18 @@ async function refresh(which){
 const auth = () => ({ p_key: acc.key, p_pass: acc.pass, p_session: acc.session });
 const lost = err => /session expir|incorrect/i.test(err?.message || "");
 document.addEventListener("click", async e => {
-  const del = e.target.closest("[data-del]"), vb = e.target.closest("[data-vote]");
-  if (!sb || !acc || busy || !(del || vb)) return;
+  const del = e.target.closest("[data-del]"), vb = e.target.closest("[data-vote]"), db = e.target.closest("[data-done]");
+  if (!sb || !acc || busy || !(del || vb || db)) return;
+  if (db) {
+    const a = acts.find(x => x.id === db.dataset.done); if (!a) return;
+    const on = !a.done_at;
+    if (!on && !confirm(`Décocher « ${a.title} » ? L'heure sera effacée.`)) return;
+    busy = true; db.disabled = true;
+    const { error } = await sb.rpc("b24_cocher", { ...auth(), p_id: a.id, p_done: on });
+    if (lost(error)) kick(); else if (error) oops("Impossible de cocher", error);
+    else { a.done_at = on ? new Date().toISOString() : null; a.done_by = on ? acc.name : null; }
+    busy = false; render(); if (!error) refresh("a");
+  }
   if (del) {
     const a = acts.find(x => x.id === del.dataset.del);
     if (!a || !confirm(`Supprimer « ${a.title} » ?`)) return;
