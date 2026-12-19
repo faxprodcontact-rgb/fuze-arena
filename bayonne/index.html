@@ -137,6 +137,13 @@ h2{font-size:30px;margin-bottom:14px}
 .score small{display:block;font:400 12px "Hanken Grotesk",sans-serif;color:var(--mute)}
 .cut{display:flex;align-items:center;gap:10px;margin:8px 4px;font-weight:800;color:var(--red);font-size:14px}
 .cut::before,.cut::after{content:"";flex:1;height:2px;background:currentColor;opacity:.5}
+.cut.wide{grid-column:1/-1;margin:4px}
+.card.out{opacity:.5;filter:grayscale(1)}
+.chip.no{background:var(--ink);color:var(--bg)}
+.pos{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;margin-right:8px;border-radius:9px;background:var(--bg);font-family:Anton,Impact,sans-serif;font-weight:400;font-size:15px;vertical-align:2px}
+.who .hint{font-size:14px}
+.who p.err{flex:1 1 100%;color:var(--red);margin:0;font-weight:600}
+.who p.err:empty{display:none}
 </style>
 </head>
 <body>
@@ -146,7 +153,7 @@ h2{font-size:30px;margin-bottom:14px}
   <div class="t hero">
     <div class="txt">
       <h1>24 h à Bayonne</h1>
-      <p>Chacun propose, tout le monde vote. Les idées qui ont le plus de voix font le programme.</p>
+      <p>Chacun propose, tout le monde vote. Les 10 idées qui ont le plus de voix font le programme.</p>
     </div>
     <svg viewBox="0 0 800 230" role="img" aria-label="Façades colorées des quais de la Nive, flèches de la cathédrale au fond">
       <g fill="#fff" opacity=".22">
@@ -162,7 +169,7 @@ h2{font-size:30px;margin-bottom:14px}
     </svg>
   </div>
   <div class="t who">
-    <div class="lbl">Qui est là ?</div>
+    <div class="lbl">Connexion</div>
     <form id="whoForm"></form>
   </div>
   <div class="t stat s1">
@@ -216,9 +223,9 @@ h2{font-size:30px;margin-bottom:14px}
       <div class="t" style="background:var(--cream);border:0">
         <h2>Comment ça marche</h2>
         <ol class="steps">
-          <li><span>Chacun propose jusqu'à <b>4 idées</b> d'activités, ici.</span></li>
-          <li><span>Dans <b>Idées et votes</b>, chacun vote pour ses <b>6 idées</b> préférées.</span></li>
-          <li><span>Le <b>Programme</b> se remplit avec les idées qui ont le plus de voix, jusqu'à 24 h.</span></li>
+          <li><span>Propose tes idées ici : <b>4 maximum</b> pour les gars, <b>2 maximum</b> pour les filles.</span></li>
+          <li><span>Dans <b>Idées et votes</b>, vote pour toutes les idées qui te plaisent (<b>une voix par idée</b>).</span></li>
+          <li><span>Les <b>10 idées</b> qui ont le plus de voix forment le <b>Programme</b>. Les autres sont grisées.</span></li>
         </ol>
       </div>
     </div>
@@ -231,8 +238,8 @@ h2{font-size:30px;margin-bottom:14px}
 
   <section id="v-programme" hidden>
     <div class="planTop">
-      <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75">Heures remplies</div><div class="big" id="gH">0 h <small>/ 24</small></div><div class="track"><i id="gBar" style="width:0%"></i></div></div>
-      <div class="t" style="background:var(--cream);border:0"><div class="lbl">Comment ça marche</div><p class="hint" id="planHint" style="color:var(--ink)"></p></div>
+      <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75" id="gLbl">Durée des idées retenues</div><div class="big" id="gH">0 h <small>/ 24</small></div><div class="track"><i id="gBar" style="width:0%"></i></div></div>
+      <div class="t" style="background:var(--cream);border:0"><div class="lbl">Le programme</div><p class="hint" id="planHint" style="color:var(--ink)"></p></div>
     </div>
     <div id="plan"></div>
   </section>
@@ -242,14 +249,14 @@ h2{font-size:30px;margin-bottom:14px}
 <script type="module">
 // =====================================================================
 //  24 h à Bayonne — propositions et votes partagés via Supabase
-//  (même projet que Fuze Arena, tables b24_activites et b24_votes :
-//  voir serveur/bayonne.sql). Pas de compte : un prénom gardé sur le
-//  téléphone suffit.
+//  (même projet que Fuze Arena, tables b24_* : voir serveur/bayonne.sql).
+//  6 comptes fixes : prénom + « prénom2026 ». Les écritures passent par
+//  des fonctions de la base qui vérifient le mot de passe et les règles.
 // =====================================================================
 import { SUPABASE_URL, SUPABASE_KEY } from '../js/config.js';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
-const MAX_VOTES = 6, MAX_PROPS = 4, DAY = 24;
+const DAY = 24;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key = n => String(n||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,20);
@@ -274,23 +281,45 @@ const colorOf = n => { let h = 0; for (const ch of key(n)) h = (h*31 + ch.charCo
   $("houses").innerHTML = out;
 }
 
-let me = ""; try { me = localStorage.getItem("b24-name") || ""; } catch(e) {}
-let justAdded = false, sb = null, acts = [], votes = {}, loaded = {a:false,v:false}, busy = false, seen = null, isLive = false;
+// --- Comptes (fixes : voir serveur/bayonne.sql) ---
+const NAMES = { guillaume:"Guillaume", loic:"Loïc", simon:"Simon", romane:"Romane", sarah:"Sarah", ilona:"Ilona" };
+const TOP = 10;  // les 10 premières idées forment le programme
+const normPass = p => String(p||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"");
+let acc = null; try { acc = JSON.parse(localStorage.getItem("b24-compte") || "null"); } catch(e) {}
+let justAdded = false, sb = null, acts = [], votes = [], loaded = {a:false,v:false}, busy = false, seen = null, isLive = false, loginErr = "";
 
-function setMe(n){
-  me = n.trim().slice(0,20);
-  if (me && !key(me)) me = "";
-  try { me ? localStorage.setItem("b24-name", me) : localStorage.removeItem("b24-name"); } catch(e) {}
+function setAcc(a){
+  acc = a;
+  try { a ? localStorage.setItem("b24-compte", JSON.stringify(a)) : localStorage.removeItem("b24-compte"); } catch(e) {}
   drawWho(); render();
 }
 function drawWho(){
   const f = $("whoForm");
-  f.innerHTML = me
-    ? `<div style="flex:1 1 170px"><div class="big hi">Kaixo ${esc(me)}&nbsp;!</div></div><button class="btn ghost" type="button" id="chg">Changer</button>`
-    : `<input id="name" placeholder="Ton prénom" maxlength="20" autocomplete="given-name" aria-label="Ton prénom"><button class="btn" type="submit">C'est moi</button>`;
-  if (me) $("chg").onclick = () => setMe("");
+  f.innerHTML = acc
+    ? `<div style="flex:1 1 170px"><div class="big hi">Kaixo ${esc(acc.name)}&nbsp;!</div><div class="hint">${acc.role === "fille" ? "Les filles" : "Les gars"} · ${acc.max_props} idées max</div></div><button class="btn ghost" type="button" id="chg">Déconnexion</button>`
+    : `<input id="name" placeholder="Ton prénom" maxlength="20" autocomplete="username" autocapitalize="words" aria-label="Ton prénom">
+       <input id="pass" type="password" placeholder="Mot de passe" maxlength="40" autocomplete="current-password" aria-label="Mot de passe">
+       <button class="btn" type="submit" id="logBtn">Se connecter</button>
+       <p class="hint err" id="logErr" role="alert">${esc(loginErr)}</p>`;
+  if (acc) $("chg").onclick = () => { loginErr = ""; setAcc(null); };
 }
-$("whoForm").addEventListener("submit", e => { e.preventDefault(); const v = $("name")?.value || ""; if (v.trim()) setMe(v); });
+$("whoForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const k = key($("name")?.value), p = normPass($("pass")?.value);
+  if (!k || !p) { loginErr = "Indique ton prénom et ton mot de passe."; return drawWho(); }
+  if (!sb) { loginErr = "Connexion à la base en cours, réessaie dans un instant."; return drawWho(); }
+  $("logBtn").disabled = true;
+  const { data, error } = await sb.rpc("b24_login", { p_key: k, p_pass: p });
+  if (error || !data?.length) { loginErr = /incorrect/i.test(error?.message||"") ? "Prénom ou mot de passe incorrect." : "Connexion impossible : " + frErr(error); drawWho(); $("name").value = $("name").value || ""; return; }
+  loginErr = ""; setAcc({ ...data[0], pass: p });
+});
+// Revérifie le compte gardé sur le téléphone (mot de passe changé, etc.)
+async function checkAcc(){
+  if (!acc || !sb) return;
+  const { data, error } = await sb.rpc("b24_login", { p_key: acc.key, p_pass: acc.pass });
+  if (error && /incorrect/i.test(error.message)) { loginErr = "Reconnecte-toi."; setAcc(null); }
+  else if (data?.length) { const d = data[0]; if (d.max_props !== acc.max_props || d.role !== acc.role) setAcc({ ...d, pass: acc.pass }); }
+}
 
 function show(v){
   for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-selected", b.dataset.v === v);
@@ -302,70 +331,80 @@ const startV = location.hash.slice(1);
 show(VIEWS.includes(startV) ? startV : "proposer");
 addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v)) show(v); });
 
-const exists = id => acts.some(a => a.id === id);
-function myPicks(){ return ((me && votes[key(me)]?.picks) || []).filter(exists); }
-function myProps(){ return me ? acts.filter(a => a.author_key === key(me)).length : 0; }
+const maxProps = () => acc?.max_props || 0;
+function myProps(){ return acc ? acts.filter(a => a.author_key === acc.key).length : 0; }
+function myVotes(){ return new Set(acc ? votes.filter(v => v.voter === acc.key).map(v => v.activity_id) : []); }
 function tally(){
   const c = {}, who = {};
-  for (const v of Object.values(votes)) for (const id of (v.picks||[])) { c[id] = (c[id]||0)+1; (who[id] ||= []).push(v.name); }
+  for (const v of votes) { c[v.activity_id] = (c[v.activity_id]||0)+1; (who[v.activity_id] ||= []).push(NAMES[v.voter] || v.voter); }
   return {c, who};
 }
+// Classement : plus de votes d'abord ; à égalité, la plus récente d'abord.
+function ranking(c){ return [...acts].sort((a,b) => (c[b.id]||0)-(c[a.id]||0) || Date.parse(b.at||0)-Date.parse(a.at||0)); }
 const dots = (n, max) => Array.from({length:max},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+const plural = (n, w) => `${n} ${w}${n>1?"s":""}`;
 
 function render(){
   const ok = loaded.a && loaded.v;
-  const picks = myPicks(), left = MAX_VOTES - picks.length, nP = myProps();
+  const mine = myVotes(), nP = myProps(), MP = maxProps();
   const {c, who} = tally();
+  const ranked = ranking(c);
 
-  $("stP").textContent = me ? `${nP}/${MAX_PROPS}` : "–";
-  $("stV").textContent = me ? `${picks.length}/${MAX_VOTES}` : "–";
-  $("dotsP").innerHTML = dots(nP, MAX_PROPS);
-  $("dotsV").innerHTML = dots(picks.length, MAX_VOTES);
+  $("stP").textContent = acc ? `${nP}/${MP}` : "–";
+  $("stV").textContent = acc ? `${mine.size}/${acts.length}` : "–";
+  $("dotsP").innerHTML = acc ? dots(nP, MP) : "";
+  $("dotsV").innerHTML = acc ? dots(mine.size, acts.length) : "";
 
-  const full = nP >= MAX_PROPS;
-  $("pBtn").disabled = !me || !ok || full || busy;
-  $("pHint").textContent = justAdded && !full ? `Idée ajoutée ! Elle est dans « Idées et votes ». Il te reste ${MAX_PROPS-nP} proposition${MAX_PROPS-nP>1?"s":""}.` : justAdded ? "Idée ajoutée ! Elle est dans « Idées et votes ». Tu as utilisé tes 4 propositions." : !ok ? "Connexion à la base en cours…" : !me ? "Indique ton prénom en haut pour proposer." : full ? `Tu as atteint tes ${MAX_PROPS} propositions. Supprime-en une pour en ajouter une autre.` : `Il te reste ${MAX_PROPS-nP} proposition${MAX_PROPS-nP>1?"s":""}.`;
+  const full = nP >= MP, left = MP - nP;
+  $("pBtn").disabled = !acc || !ok || full || busy;
+  $("pHint").textContent = !ok ? "Connexion à la base en cours…"
+    : !acc ? "Connecte-toi en haut pour proposer."
+    : justAdded ? `Idée ajoutée ! Elle est dans « Idées et votes ». ${full ? `Tu as utilisé tes ${MP} propositions.` : `Il te reste ${plural(left, "proposition")}.`}`
+    : full ? `Tu as utilisé tes ${MP} propositions. Supprime-en une pour en ajouter une autre.`
+    : `Il te reste ${plural(left, "proposition")}.`;
 
-  // Les idées : plus de votes en premier ; à égalité, la plus récente d'abord.
-  const byVotes = [...acts].sort((a,b) => (c[b.id]||0)-(c[a.id]||0) || Date.parse(b.at||0)-Date.parse(a.at||0));
-  $("vHint").textContent = !ok ? "" : !me ? "Indique ton prénom en haut pour voter." : left > 0 ? `Il te reste ${left} vote${left>1?"s":""} sur ${MAX_VOTES}.` : `Tes ${MAX_VOTES} votes sont utilisés. Retire un vote pour en donner un autre.`;
-  $("feed").innerHTML = !ok ? "" : byVotes.length ? byVotes.map(a => {
-    const n = c[a.id]||0, names = who[a.id]||[], on = picks.includes(a.id), mine = me && a.author_key === key(me);
+  $("vHint").textContent = !ok ? "" : !acc ? "Connecte-toi en haut pour voter." : "Une voix par idée, vote pour toutes celles qui te plaisent. Les 10 premières sont retenues.";
+  let feed = "";
+  ranked.forEach((a, i) => {
+    const n = c[a.id]||0, names = who[a.id]||[], on = mine.has(a.id), isMine = acc && a.author_key === acc.key, keep = i < TOP;
+    if (i === TOP) feed += `<div class="cut wide">Non retenues</div>`;
     const isNew = seen && !seen.has(a.id);
-    return `<article class="card${isNew?" new":""}" style="--c:${colorOf(a.author)}">
-      <div class="top"><b>${esc(a.title)}</b><div class="count">${n}<small>vote${n>1?"s":""}</small></div></div>
-      <div class="chips"><span class="chip">${esc(fmtH(+a.dur||1))}</span><span class="chip">${esc(a.moment||"Peu importe")}</span></div>
+    feed += `<article class="card${isNew?" new":""}${keep?"":" out"}" style="--c:${colorOf(a.author)}">
+      <div class="top"><b><span class="pos">${i+1}</span>${esc(a.title)}</b><div class="count">${n}<small>vote${n>1?"s":""}</small></div></div>
+      <div class="chips">${keep ? "" : `<span class="chip no">Non retenue</span>`}<span class="chip">${esc(fmtH(+a.dur||1))}</span><span class="chip">${esc(a.moment||"Peu importe")}</span></div>
       ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
       <div class="voters">${names.length ? names.map(v => `<span class="av" style="--g:${colorOf(v)}"><i>${esc(v.trim().charAt(0).toUpperCase())}</i>${esc(v)}</span>`).join("") : `<span class="nobody">Pas encore de vote</span>`}</div>
       <div class="foot"><span class="by">par ${esc(a.author)}</span>
-        ${mine ? `<button class="del" data-del="${esc(a.id)}">Supprimer</button>` : ""}
-        ${me ? `<button class="vote" data-vote="${esc(a.id)}" aria-pressed="${on}" ${(!on && left<=0) ? "disabled" : ""}>${on ? "✓ Voté" : left>0 ? "Voter" : "Plus de votes"}</button>` : ""}
+        ${isMine ? `<button class="del" data-del="${esc(a.id)}">Supprimer</button>` : ""}
+        ${acc ? `<button class="vote" data-vote="${esc(a.id)}" aria-pressed="${on}">${on ? "✓ Voté" : "Voter"}</button>` : ""}
       </div></article>`;
-  }).join("") : `<div class="empty">Aucune idée pour l'instant. Va dans <b>Proposer</b> pour lancer la première !</div>`;
+  });
+  $("feed").innerHTML = !ok ? "" : ranked.length ? feed : `<div class="empty">Aucune idée pour l'instant. Va dans <b>Proposer</b> pour lancer la première !</div>`;
   if (ok) seen = new Set(acts.map(a => a.id));
 
-  const voters = Object.values(votes).filter(v => (v.picks||[]).filter(exists).length).map(v => v.name);
-  $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les activités sont classées par nombre de voix, puis on remplit les 24 h dans cet ordre.";
-  const ranked = [...acts].sort((a,b) => (c[b.id]||0)-(c[a.id]||0) || (+a.dur||1)-(+b.dur||1));
-  let sum = 0, cutDone = false, html = "";
+  const voters = [...new Set(votes.map(v => NAMES[v.voter] || v.voter))];
+  let sum = 0, html = "";
   ranked.forEach((a,i) => {
-    const d = +a.dur||1, n = c[a.id]||0, fits = n > 0 && sum + d <= DAY;
-    if (!fits && !cutDone) { html += `<div class="cut">${n>0 ? "Au-delà des 24 h" : "Sans vote"}</div>`; cutDone = true; }
-    if (fits) sum += d;
-    html += `<div class="pr ${fits?"in":"out"}"><div class="rank">${i+1}</div>
+    const d = +a.dur||1, n = c[a.id]||0, keep = i < TOP;
+    if (i === TOP) html += `<div class="cut">Non retenues</div>`;
+    if (keep) sum += d;
+    html += `<div class="pr ${keep?"in":"out"}"><div class="rank">${i+1}</div>
       <div><b>${esc(a.title)}</b><div class="hint">${esc(fmtH(d))} · ${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div></div>
       <div class="score">${n}<small>voix</small></div></div>`;
   });
+  const over = sum > DAY;
+  $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme. À égalité, la plus récente passe devant." + (over ? ` Attention : ces 10 idées font ${fmtH(sum)}, plus que 24 h.` : "");
   $("gH").innerHTML = `${esc(fmtH(sum))} <small>/ 24</small>`;
   $("gBar").style.width = Math.min(100, sum/DAY*100) + "%";
+  $("gLbl").textContent = `Durée des ${Math.min(TOP, acts.length) || 10} idées retenues`;
   $("plan").innerHTML = !ok ? "" : ranked.length ? `<div class="pl">${html}</div>` : `<div class="empty">Le programme apparaîtra ici.</div>`;
 }
 
 function status(t, kind){ const s = $("status"); s.textContent = t; s.className = "status" + (kind ? " "+kind : ""); }
 function frErr(err){
   const m = (err && err.message) || String(err);
-  if (/maximum 4/i.test(m)) return `Tu as déjà ${MAX_PROPS} propositions.`;
   if (/failed to fetch|network|load failed/i.test(m)) return "Pas de connexion internet.";
+  if (/incorrect/i.test(m)) return "Ton compte n'est plus reconnu, reconnecte-toi.";
   return m;
 }
 function oops(prefix, err){ status(prefix + " : " + frErr(err), "err"); setTimeout(() => { if (isLive) status("En direct", "live"); }, 5000); }
@@ -377,9 +416,9 @@ async function loadActs(){
   acts = data; loaded.a = true;
 }
 async function loadVotes(){
-  const { data, error } = await sb.from("b24_votes").select("*");
+  const { data, error } = await sb.from("b24_votes").select("voter,activity_id");
   if (error) throw error;
-  votes = {}; for (const v of data) votes[v.voter] = v; loaded.v = true;
+  votes = data; loaded.v = true;
 }
 async function refresh(which){
   try {
@@ -389,26 +428,26 @@ async function refresh(which){
   } catch(err) { status("Lecture impossible : " + frErr(err), "err"); }
 }
 
-// --- Actions ---
+// --- Actions (vérifiées par la base : mot de passe, nombre d'idées, une voix par idée) ---
+const auth = () => ({ p_key: acc.key, p_pass: acc.pass });
 document.addEventListener("click", async e => {
   const del = e.target.closest("[data-del]"), vb = e.target.closest("[data-vote]");
-  if (!sb || busy || !(del || vb)) return;
+  if (!sb || !acc || busy || !(del || vb)) return;
   if (del) {
     const a = acts.find(x => x.id === del.dataset.del);
     if (!a || !confirm(`Supprimer « ${a.title} » ?`)) return;
     busy = true; del.disabled = true;
-    const { error } = await sb.from("b24_activites").delete().eq("id", a.id).eq("author_key", key(me));
-    if (error) oops("Suppression impossible", error); else acts = acts.filter(x => x.id !== a.id);
+    const { error } = await sb.rpc("b24_supprimer", { ...auth(), p_id: a.id });
+    if (error) oops("Suppression impossible", error);
+    else { acts = acts.filter(x => x.id !== a.id); votes = votes.filter(v => v.activity_id !== a.id); }
     busy = false; render();
   }
-  if (vb && me) {
-    const id = vb.dataset.vote;
-    let picks = myPicks();
-    picks = picks.includes(id) ? picks.filter(x => x !== id) : (picks.length < MAX_VOTES ? [...picks, id] : picks);
+  if (vb) {
+    const id = vb.dataset.vote, on = !myVotes().has(id);
     busy = true; vb.disabled = true;
-    const row = { voter: key(me), name: me, picks, at: new Date().toISOString() };
-    const { error } = await sb.from("b24_votes").upsert(row);
-    if (error) oops("Vote non enregistré", error); else votes[row.voter] = row;
+    const { error } = await sb.rpc("b24_voter", { ...auth(), p_id: id, p_on: on });
+    if (error) oops("Vote non enregistré", error);
+    else votes = on ? [...votes, { voter: acc.key, activity_id: id }] : votes.filter(v => !(v.voter === acc.key && v.activity_id === id));
     busy = false; render();
   }
 });
@@ -416,17 +455,17 @@ document.addEventListener("click", async e => {
 $("propForm").addEventListener("submit", async e => {
   e.preventDefault();
   const title = $("pTitle").value.trim();
-  if (!title || !me || !sb || busy || myProps() >= MAX_PROPS) return;
+  if (!title || !acc || !sb || busy || myProps() >= maxProps()) return;
   busy = true; render();
   const row = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    title, dur: +$("pDur").value, moment: $("pWhen").value, note: $("pNote").value.trim(),
-    author: me, author_key: key(me), at: new Date().toISOString()
+    title, dur: +$("pDur").value, moment: $("pWhen").value, note: $("pNote").value.trim()
   };
-  const { error } = await sb.from("b24_activites").insert(row);
+  const { error } = await sb.rpc("b24_proposer", { ...auth(), p_id: row.id, p_title: row.title, p_dur: row.dur, p_moment: row.moment, p_note: row.note });
   if (error) oops("Proposition non enregistrée", error);
   else {
-    acts = [...acts, row]; justAdded = true; clearTimeout(window.__ja); window.__ja = setTimeout(() => { justAdded = false; render(); }, 6000);
+    acts = [...acts, { ...row, author: acc.name, author_key: acc.key, at: new Date().toISOString() }];
+    justAdded = true; clearTimeout(window.__ja); window.__ja = setTimeout(() => { justAdded = false; render(); }, 6000);
     $("pTitle").value = ""; $("pNote").value = ""; $("pDur").value = "1"; $("pWhen").value = "Peu importe";
   }
   busy = false; render();
