@@ -20,6 +20,13 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
 | `js/sfx.js` | Sons et musique |
 | `css/style.css` | Styles |
 
+## Mini-sites à part (hors jeu, pas de numéro de version à changer)
+
+- `foot/` : faire deux équipes équilibrées pour le foot en salle.
+- `bayonne/` : « 24 h à Bayonne », propositions d'activités et votes entre potes. Données dans le
+  même projet Supabase que le jeu, tables `b24_activites` et `b24_votes` (`serveur/bayonne.sql`),
+  ouvertes à tous sans compte. Lit la clé dans `js/config.js`.
+
 ## Publier une mise à jour
 
 Tout ce qui est poussé sur `main` part en ligne (GitHub Pages, 1 à 2 min ; en cas de retard,
