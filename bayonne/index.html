@@ -225,7 +225,7 @@ h2{font-size:30px;margin-bottom:14px}
         <ol class="steps">
           <li><span>Propose tes idées ici : <b>4 maximum</b> pour les gars, <b>2 maximum</b> pour les filles.</span></li>
           <li><span>Dans <b>Idées et votes</b>, vote pour toutes les idées qui te plaisent (<b>une voix par idée</b>).</span></li>
-          <li><span>Les <b>10 idées</b> qui ont le plus de voix forment le <b>Programme</b>. Les autres sont grisées.</span></li>
+          <li><span>Les <b>10 idées</b> qui ont le plus de voix (au moins 1) forment le <b>Programme</b>. Les autres sont grisées.</span></li>
         </ol>
       </div>
     </div>
@@ -340,6 +340,8 @@ function tally(){
   return {c, who};
 }
 // Classement : plus de votes d'abord ; à égalité, la plus récente d'abord.
+// Retenue : dans les 10 premières ET au moins 1 vote.
+const kept = (c, a, i) => i < TOP && (c[a.id]||0) > 0;
 function ranking(c){ return [...acts].sort((a,b) => (c[b.id]||0)-(c[a.id]||0) || Date.parse(b.at||0)-Date.parse(a.at||0)); }
 const dots = (n, max) => Array.from({length:max},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
 const plural = (n, w) => `${n} ${w}${n>1?"s":""}`;
@@ -363,11 +365,11 @@ function render(){
     : full ? `Tu as utilisé tes ${MP} propositions. Supprime-en une pour en ajouter une autre.`
     : `Il te reste ${plural(left, "proposition")}.`;
 
-  $("vHint").textContent = !ok ? "" : !acc ? "Connecte-toi en haut pour voter." : "Une voix par idée, vote pour toutes celles qui te plaisent. Les 10 premières sont retenues.";
-  let feed = "";
+  $("vHint").textContent = !ok ? "" : !acc ? "Connecte-toi en haut pour voter." : "Une voix par idée, vote pour toutes celles qui te plaisent. Les 10 premières sont retenues, s'il y a au moins 1 voix.";
+  let feed = "", cutF = false;
   ranked.forEach((a, i) => {
-    const n = c[a.id]||0, names = who[a.id]||[], on = mine.has(a.id), isMine = acc && a.author_key === acc.key, keep = i < TOP;
-    if (i === TOP) feed += `<div class="cut wide">Non retenues</div>`;
+    const n = c[a.id]||0, names = who[a.id]||[], on = mine.has(a.id), isMine = acc && a.author_key === acc.key, keep = kept(c, a, i);
+    if (!keep && !cutF) { feed += `<div class="cut wide">Non retenues</div>`; cutF = true; }
     const isNew = seen && !seen.has(a.id);
     feed += `<article class="card${isNew?" new":""}${keep?"":" out"}" style="--c:${colorOf(a.author)}">
       <div class="top"><b><span class="pos">${i+1}</span>${esc(a.title)}</b><div class="count">${n}<small>vote${n>1?"s":""}</small></div></div>
@@ -383,20 +385,20 @@ function render(){
   if (ok) seen = new Set(acts.map(a => a.id));
 
   const voters = [...new Set(votes.map(v => NAMES[v.voter] || v.voter))];
-  let sum = 0, html = "";
+  let sum = 0, html = "", cutP = false, nKeep = 0;
   ranked.forEach((a,i) => {
-    const d = +a.dur||1, n = c[a.id]||0, keep = i < TOP;
-    if (i === TOP) html += `<div class="cut">Non retenues</div>`;
-    if (keep) sum += d;
+    const d = +a.dur||1, n = c[a.id]||0, keep = kept(c, a, i);
+    if (!keep && !cutP) { html += `<div class="cut">Non retenues</div>`; cutP = true; }
+    if (keep) { sum += d; nKeep++; }
     html += `<div class="pr ${keep?"in":"out"}"><div class="rank">${i+1}</div>
       <div><b>${esc(a.title)}</b><div class="hint">${esc(fmtH(d))} · ${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div></div>
       <div class="score">${n}<small>voix</small></div></div>`;
   });
   const over = sum > DAY;
-  $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme. À égalité, la plus récente passe devant." + (over ? ` Attention : ces 10 idées font ${fmtH(sum)}, plus que 24 h.` : "");
+  $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme (il faut au moins 1 voix). À égalité, la plus récente passe devant." + (over ? ` Attention : ces ${nKeep} idées font ${fmtH(sum)}, plus que 24 h.` : "");
   $("gH").innerHTML = `${esc(fmtH(sum))} <small>/ 24</small>`;
   $("gBar").style.width = Math.min(100, sum/DAY*100) + "%";
-  $("gLbl").textContent = `Durée des ${Math.min(TOP, acts.length) || 10} idées retenues`;
+  $("gLbl").textContent = nKeep ? `Durée ${nKeep > 1 ? `des ${nKeep} idées retenues` : "de l'idée retenue"}` : "Aucune idée retenue pour l'instant";
   $("plan").innerHTML = !ok ? "" : ranked.length ? `<div class="pl">${html}</div>` : `<div class="empty">Le programme apparaîtra ici.</div>`;
 }
 

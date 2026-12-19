@@ -27,7 +27,8 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   l'écran d'accueil (`bayonne/manifest.webmanifest`, icônes dans `bayonne/icons/`). Données dans le
   même projet Supabase que le jeu, tables `b24_comptes`, `b24_activites`, `b24_votes`
   (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 4 idées, filles 2 ;
-  une voix par idée ; les 10 premières (votes, puis la plus récente) forment le programme.
+  une voix par idée ; les 10 premières (votes, puis la plus récente) ayant au moins 1 voix forment
+  le programme.
   La page lit tout, mais n'écrit que par les fonctions `b24_login/proposer/supprimer/voter`.
 
 ## Publier une mise à jour
