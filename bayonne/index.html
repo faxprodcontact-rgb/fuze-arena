@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-19.2";
+const BUILD = "2026-12-19.3";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -107,7 +107,6 @@ h2{font-size:30px;margin-bottom:14px}
 .form label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .form input,.form select,.form textarea{height:48px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg)}
 .form textarea{height:84px;padding:10px 12px;resize:vertical}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .cta{height:52px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:800;font-size:17px}
 .cta:disabled{opacity:.45;cursor:default}
 .hint{font-size:14px;color:var(--mute);margin:0}
@@ -225,14 +224,9 @@ h2{font-size:30px;margin-bottom:14px}
         <h2>Une idée ?</h2>
         <form class="form" id="propForm">
           <label>Activité<input id="pTitle" maxlength="80" placeholder="ex. Pintxos dans le Petit Bayonne" required></label>
-          <div class="row2">
-            <label>Durée
-              <select id="pDur"><option value="0.5">30 min</option><option value="1" selected>1 h</option><option value="1.5">1 h 30</option><option value="2">2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="6">6 h</option><option value="8">8 h</option></select>
-            </label>
-            <label>Moment
-              <select id="pWhen"><option>Peu importe</option><option>Matin</option><option>Midi</option><option>Après-midi</option><option>Soir</option><option>Nuit</option></select>
-            </label>
-          </div>
+          <label>Moment
+            <select id="pWhen"><option>Peu importe</option><option>Matin</option><option>Midi</option><option>Après-midi</option><option>Soir</option><option>Nuit</option></select>
+          </label>
           <label>Détail (facultatif)<textarea id="pNote" maxlength="240" placeholder="Lieu, prix, pourquoi c'est génial…"></textarea></label>
           <button class="cta" id="pBtn" type="submit">Ajouter</button>
           <p class="hint" id="pHint" role="status"></p>
@@ -256,7 +250,7 @@ h2{font-size:30px;margin-bottom:14px}
 
   <section id="v-programme" hidden>
     <div class="planTop">
-      <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75" id="gLbl">Durée des idées retenues</div><div class="big" id="gH">0 h <small>/ 24</small></div><div class="track"><i id="gBar" style="width:0%"></i></div></div>
+      <div class="t gauge"><div class="lbl" style="color:inherit;opacity:.75">Idées retenues</div><div class="big" id="gH">0 <small>/ 10</small></div><div class="track"><i id="gBar" style="width:0%"></i></div></div>
       <div class="t" style="background:var(--cream);border:0"><div class="lbl">Le programme</div><p class="hint" id="planHint" style="color:var(--ink)"></p></div>
     </div>
     <div id="plan"></div>
@@ -274,11 +268,9 @@ h2{font-size:30px;margin-bottom:14px}
 import { SUPABASE_URL, SUPABASE_KEY } from '../js/config.js';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
-const DAY = 24;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key = n => String(n||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,20);
-const fmtH = h => { const H = Math.floor(h), m = Math.round((h-H)*60); return m ? `${H} h ${String(m).padStart(2,"0")}` : `${H} h`; };
 const VIEWS = ["proposer","idees","programme"];
 const SHUT = ["#b8222c","#1f6b45","#2f5d7c","#8a5a2b"];
 const colorOf = n => { let h = 0; for (const ch of key(n)) h = (h*31 + ch.charCodeAt(0)) >>> 0; return SHUT[h % SHUT.length]; };
@@ -396,7 +388,7 @@ function render(){
     const isNew = seen && !seen.has(a.id);
     feed += `<article class="card${isNew?" new":""}${keep?"":" out"}" style="--c:${colorOf(a.author)}">
       <div class="top"><b><span class="pos">${i+1}</span>${esc(a.title)}</b><div class="count">${n}<small>vote${n>1?"s":""}</small></div></div>
-      <div class="chips">${keep ? "" : `<span class="chip no">Non retenue</span>`}<span class="chip">${esc(fmtH(+a.dur||1))}</span><span class="chip">${esc(a.moment||"Peu importe")}</span></div>
+      <div class="chips">${keep ? "" : `<span class="chip no">Non retenue</span>`}<span class="chip">${esc(a.moment||"Peu importe")}</span></div>
       ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
       <div class="voters">${names.length ? names.map(v => `<span class="av" style="--g:${colorOf(v)}"><i>${esc(v.trim().charAt(0).toUpperCase())}</i>${esc(v)}</span>`).join("") : `<span class="nobody">Pas encore de vote</span>`}</div>
       <div class="foot"><span class="by">par ${esc(a.author)}</span>
@@ -408,20 +400,18 @@ function render(){
   if (ok) seen = new Set(acts.map(a => a.id));
 
   const voters = [...new Set(votes.map(v => NAMES[v.voter] || v.voter))];
-  let sum = 0, html = "", cutP = false, nKeep = 0;
+  let html = "", cutP = false, nKeep = 0;
   ranked.forEach((a,i) => {
-    const d = +a.dur||1, n = c[a.id]||0, keep = kept(c, a, i);
+    const n = c[a.id]||0, keep = kept(c, a, i);
     if (!keep && !cutP) { html += `<div class="cut">Non retenues</div>`; cutP = true; }
-    if (keep) { sum += d; nKeep++; }
+    if (keep) nKeep++;
     html += `<div class="pr ${keep?"in":"out"}"><div class="rank">${i+1}</div>
-      <div><b>${esc(a.title)}</b><div class="hint">${esc(fmtH(d))} · ${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div></div>
+      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div></div>
       <div class="score">${n}<small>voix</small></div></div>`;
   });
-  const over = sum > DAY;
-  $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme (il faut au moins 1 voix). À égalité, la plus récente passe devant." + (over ? ` Attention : ces ${nKeep} idées font ${fmtH(sum)}, plus que 24 h.` : "");
-  $("gH").innerHTML = `${esc(fmtH(sum))} <small>/ 24</small>`;
-  $("gBar").style.width = Math.min(100, sum/DAY*100) + "%";
-  $("gLbl").textContent = nKeep ? `Durée ${nKeep > 1 ? `des ${nKeep} idées retenues` : "de l'idée retenue"}` : "Aucune idée retenue pour l'instant";
+  $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme (il faut au moins 1 voix). À égalité, la plus récente passe devant.";
+  $("gH").innerHTML = `${nKeep} <small>/ ${TOP}</small>`;
+  $("gBar").style.width = (nKeep/TOP*100) + "%";
   $("plan").innerHTML = !ok ? "" : ranked.length ? `<div class="pl">${html}</div>` : `<div class="empty">Le programme apparaîtra ici.</div>`;
 }
 
@@ -485,14 +475,14 @@ $("propForm").addEventListener("submit", async e => {
   busy = true; render();
   const row = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    title, dur: +$("pDur").value, moment: $("pWhen").value, note: $("pNote").value.trim()
+    title, dur: 1, moment: $("pWhen").value, note: $("pNote").value.trim()
   };
   const { error } = await sb.rpc("b24_ajouter_idee", { ...auth(), p_id: row.id, p_title: row.title, p_dur: row.dur, p_moment: row.moment, p_note: row.note });
   if (lost(error)) kick(); else if (error) oops("Proposition non enregistrée", error);
   else {
     acts = [...acts, { ...row, author: acc.name, author_key: acc.key, at: new Date().toISOString() }];
     justAdded = true; clearTimeout(window.__ja); window.__ja = setTimeout(() => { justAdded = false; render(); }, 6000);
-    $("pTitle").value = ""; $("pNote").value = ""; $("pDur").value = "1"; $("pWhen").value = "Peu importe";
+    $("pTitle").value = ""; $("pNote").value = ""; $("pWhen").value = "Peu importe";
   }
   busy = false; render();
 });
