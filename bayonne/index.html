@@ -8,7 +8,13 @@
 <meta name="theme-color" content="#b8222c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="24 h Bayonne">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b8222c'/><text x='50' y='68' font-size='46' font-family='Impact,sans-serif' fill='white' text-anchor='middle'>24h</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+// Garde de côté la proposition d'installation d'Android si elle arrive avant le reste de la page.
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__bip = e; });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -55,6 +61,19 @@ button{cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--tile);border:1px solid var(--line);border-radius:20px;padding:6px;margin:12px 0}
 .seg button{height:48px;border:0;border-radius:15px;background:transparent;font-weight:800;color:var(--mute)}
 .seg button[aria-selected=true]{background:var(--red);color:#fff}
+.inst{display:flex;gap:14px;align-items:center;background:var(--blue);color:#fff;border:0;margin-top:12px;padding:14px 16px}
+.inst[hidden]{display:none}
+.inst img{width:52px;height:52px;border-radius:14px;flex:none}
+.inst .txt{flex:1}
+.inst b{display:block;font-size:17px;line-height:1.25}
+.inst p{margin:2px 0 0;font-size:14px;opacity:.9}
+.inst .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.inst .btn{background:#fff;color:#1f1b18}
+.inst .later{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.inst ol{margin:8px 0 0;padding-left:20px;font-size:15px}
+.inst ol[hidden]{display:none}
+.share{display:inline-block;width:18px;height:20px;vertical-align:-4px}
+@media(max-width:520px){.inst{flex-wrap:wrap}.inst .txt{flex:1 1 60%}.inst .acts{flex:1 1 100%}.inst .acts .btn{flex:1}}
 .status{font-size:13px;color:var(--mute);margin:0 4px 8px;display:flex;align-items:center;gap:8px}
 .status::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .status.live::before{background:var(--green);animation:pulse 1.6s ease-in-out infinite}
@@ -147,6 +166,19 @@ h2{font-size:30px;margin-bottom:14px}
     </div>
   </div>
 </section>
+
+<aside class="t inst" id="inst" hidden aria-label="Installer l'appli">
+  <img src="icons/icon-192.png" alt="">
+  <div class="txt">
+    <b>Mets l'appli sur ton écran d'accueil</b>
+    <p id="instMsg">Elle s'ouvrira en plein écran, comme une vraie appli.</p>
+    <ol id="instSteps" hidden></ol>
+  </div>
+  <div class="acts">
+    <button class="btn" type="button" id="instGo">Installer</button>
+    <button class="btn later" type="button" id="instLater">Plus tard</button>
+  </div>
+</aside>
 
 <nav class="seg" role="tablist">
   <button role="tab" aria-selected="true" data-v="idees">Propositions</button>
@@ -378,6 +410,45 @@ $("propForm").addEventListener("submit", async e => {
   }
   busy = false; render();
 });
+
+// --- Installation sur l'écran d'accueil ---
+{
+  const box = $("inst"), go = $("instGo"), steps = $("instSteps");
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(ua);
+  let later = false; try { later = localStorage.getItem("b24-install") === "plus-tard"; } catch(e) {}
+  const SHARE = `<svg class="share" viewBox="0 0 18 20" aria-label="Partager"><path d="M9 1v11M5 5l4-4 4 4M4 8H2v11h14V8h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const open = mode => {
+    if (installed || later) return;
+    box.dataset.mode = mode; box.hidden = false;
+    if (mode === "prompt") { go.textContent = "Installer"; steps.hidden = true; }
+    else go.textContent = "Comment faire ?";
+  };
+  const close = () => { box.hidden = true; };
+  go.onclick = async () => {
+    if (box.dataset.mode === "prompt" && window.__bip) {
+      const e = window.__bip; window.__bip = null;
+      e.prompt();
+      const { outcome } = await e.userChoice;
+      if (outcome === "accepted") close();
+      return;
+    }
+    steps.innerHTML = box.dataset.mode === "ios"
+      ? `<li>Ouvre ce lien dans <b style="display:inline;font-size:inherit">Safari</b>.</li><li>Touche ${SHARE} <i>Partager</i> (en bas, ou dans le menu « ··· »).</li><li>Choisis <i>Sur l'écran d'accueil</i>, puis <i>Ajouter</i>.</li>`
+      : `<li>Ouvre le menu <b style="display:inline;font-size:inherit">⋮</b> du navigateur (en haut à droite).</li><li>Choisis <i>Installer l'appli</i> ou <i>Ajouter à l'écran d'accueil</i>.</li>`;
+    steps.hidden = !steps.hidden;
+    $("instMsg").hidden = !steps.hidden;
+    go.textContent = steps.hidden ? "Comment faire ?" : "Compris";
+  };
+  $("instLater").onclick = () => { try { localStorage.setItem("b24-install", "plus-tard"); } catch(e) {} later = true; close(); };
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__bip = e; open("prompt"); });
+  addEventListener("appinstalled", close);
+  if (window.__bip) open("prompt");
+  else if (ios) open("ios");
+  else if (android) setTimeout(() => { if (!window.__bip) open("android"); }, 2500);
+}
 
 // --- Démarrage + synchro en direct ---
 drawWho(); render();
