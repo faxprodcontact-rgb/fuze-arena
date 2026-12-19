@@ -149,11 +149,11 @@ end $$;
 -- Anciens noms (pages ouvertes avant le 19/12/2026) : refusent tout.
 create or replace function b24_proposer(p_key text, p_pass text, p_id text, p_title text,
                                          p_dur numeric, p_moment text, p_note text)
-returns void language plpgsql as $$ begin raise exception 'Nouvelle version : recharge la page et reconnecte-toi'; end $$;
+returns void language plpgsql as $$ begin raise exception 'ancienne version de la page. Ferme-la complètement et rouvre-la, ou ouvre faxprodcontact-rgb.github.io/fuze-arena/bayonne/?v=3'; end $$;
 create or replace function b24_supprimer(p_key text, p_pass text, p_id text)
-returns void language plpgsql as $$ begin raise exception 'Nouvelle version : recharge la page et reconnecte-toi'; end $$;
+returns void language plpgsql as $$ begin raise exception 'ancienne version de la page. Ferme-la complètement et rouvre-la, ou ouvre faxprodcontact-rgb.github.io/fuze-arena/bayonne/?v=3'; end $$;
 create or replace function b24_voter(p_key text, p_pass text, p_id text, p_on boolean)
-returns void language plpgsql as $$ begin raise exception 'Nouvelle version : recharge la page et reconnecte-toi'; end $$;
+returns void language plpgsql as $$ begin raise exception 'ancienne version de la page. Ferme-la complètement et rouvre-la, ou ouvre faxprodcontact-rgb.github.io/fuze-arena/bayonne/?v=3'; end $$;
 
 grant execute on function b24_login(text,text),
   b24_ajouter_idee(text,text,text,text,text,numeric,text,text),

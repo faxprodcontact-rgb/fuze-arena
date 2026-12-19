@@ -31,6 +31,8 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   le programme.
   La page lit tout, mais n'écrit que par les fonctions `b24_login/ajouter_idee/effacer_idee/donner_voix`.
   Déconnecter tout le monde : changer `b24_reglages.session` (commande en tête de `serveur/bayonne.sql`).
+  Mise à jour des téléphones : à chaque changement de `bayonne/index.html`, changer `BUILD` (en haut de la
+  page) ET `bayonne/version.json` ; la page se recharge seule si les deux diffèrent.
 
 ## Publier une mise à jour
 

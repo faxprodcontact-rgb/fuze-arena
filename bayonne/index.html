@@ -12,6 +12,24 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>
+// Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
+// On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
+// À chaque changement de la page : changer BUILD ici ET dans version.json.
+const BUILD = "2026-12-19.2";
+async function checkBuild(){
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    const { v } = await r.json();
+    if (!v || v === BUILD) return;
+    if (sessionStorage.getItem("b24-maj") === v) return;   // déjà essayé : pas de boucle
+    sessionStorage.setItem("b24-maj", v);
+    location.replace("./?v=" + encodeURIComponent(v) + location.hash);
+  } catch (e) {}
+}
+checkBuild();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkBuild(); });
+setInterval(() => { if (!document.hidden) checkBuild(); }, 60000);
+
 // Garde de côté la proposition d'installation d'Android si elle arrive avant le reste de la page.
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__bip = e; });
 </script>
