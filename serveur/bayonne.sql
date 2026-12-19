@@ -147,7 +147,7 @@ begin
 end $$;
 
 -- Programme : cocher une idée comme faite (heure enregistrée par la base) en classant
--- les 3 gars du plus impactant au moins impactant (podium = ['loic','simon','guillaume'], 1er d'abord).
+-- 1 à 3 gars du plus impactant au moins impactant (podium = ['loic','simon','guillaume'], 1er d'abord).
 alter table b24_activites add column if not exists done_at timestamptz;
 alter table b24_activites add column if not exists done_by text;
 alter table b24_activites add column if not exists podium text[];
@@ -158,9 +158,11 @@ declare c b24_comptes := b24_compte(p_key, p_pass);
 begin
   perform b24_session_ok(p_session);
   if p_done then
-    if p_podium is null or cardinality(p_podium) <> 3
-       or (select array_agg(x order by x) from unnest(p_podium) x) <> array['guillaume','loic','simon'] then
-      raise exception 'Classe les 3 gars (Guillaume, Loïc, Simon) pour valider';
+    -- 1 à 3 gars, sans doublon (un gars qui n'a rien fait peut ne pas être classé)
+    if coalesce(cardinality(p_podium), 0) not between 1 and 3
+       or not (p_podium <@ array['guillaume','loic','simon'])
+       or (select count(distinct x) from unnest(p_podium) x) <> cardinality(p_podium) then
+      raise exception 'Classe au moins 1 gars (Guillaume, Loïc, Simon) pour valider';
     end if;
     update b24_activites set done_at = coalesce(done_at, now()), done_by = coalesce(done_by, c.name), podium = p_podium
     where id = p_id;
