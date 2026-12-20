@@ -194,3 +194,141 @@ do $$ begin
   begin alter publication supabase_realtime add table b24_activites; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table b24_votes; exception when duplicate_object then null; end;
 end $$;
+-- =====================================================================
+-- Photos, compteur, modification des idées (20/12/2026)
+-- =====================================================================
+-- Compteur facultatif (ex. 15 bières) : compteur = total, compteur_fait = déjà fait.
+alter table b24_activites add column if not exists compteur int check (compteur between 1 and 999);
+alter table b24_activites add column if not exists compteur_fait int not null default 0;
+
+-- Ajouter une idée (avec compteur facultatif)
+drop function if exists b24_ajouter_idee(text,text,text,text,text,numeric,text,text);
+create or replace function b24_ajouter_idee(p_key text, p_pass text, p_session text, p_id text, p_title text,
+                                             p_dur numeric, p_moment text, p_note text, p_compteur int default null)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  perform pg_advisory_xact_lock(hashtext('b24:' || c.key));
+  if (select count(*) from b24_activites where author_key = c.key) >= c.max_props then
+    raise exception 'Maximum % propositions pour toi', c.max_props;
+  end if;
+  insert into b24_activites (id, title, dur, moment, note, author, author_key, compteur)
+  values (p_id, trim(p_title), p_dur, p_moment, coalesce(trim(p_note), ''), c.name, c.key, nullif(p_compteur, 0));
+end $$;
+grant execute on function b24_ajouter_idee(text,text,text,text,text,numeric,text,text,int) to anon, authenticated;
+
+-- Modifier sa propre idée (les votes restent). Le compteur garde ce qui a déjà été fait.
+create or replace function b24_modifier_idee(p_key text, p_pass text, p_session text, p_id text, p_title text,
+                                              p_moment text, p_note text, p_compteur int default null)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  update b24_activites set title = trim(p_title), moment = p_moment, note = coalesce(trim(p_note), ''),
+    compteur = nullif(p_compteur, 0), compteur_fait = least(compteur_fait, coalesce(nullif(p_compteur, 0), 0))
+  where id = p_id and author_key = c.key;
+  if not found then raise exception 'Tu ne peux modifier que tes propres idées'; end if;
+end $$;
+grant execute on function b24_modifier_idee(text,text,text,text,text,text,text,int) to anon, authenticated;
+
+-- Compteur : -1 (une de faite) ou +1 (annuler), entre 0 et le total. Tout le monde peut.
+create or replace function b24_compter(p_key text, p_pass text, p_session text, p_id text, p_delta int)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  if p_delta not in (-1, 1) then raise exception 'Valeur invalide'; end if;
+  update b24_activites set compteur_fait = greatest(0, least(compteur, compteur_fait + p_delta))
+  where id = p_id and compteur is not null;
+  if not found then raise exception 'Pas de compteur sur cette idée'; end if;
+end $$;
+grant execute on function b24_compter(text,text,text,text,int) to anon, authenticated;
+
+-- Photos des activités faites. Fichiers dans le stockage public « b24-photos »,
+-- sous « <ticket>/<nom>.jpg » : le ticket (donné par b24_ticket_photo, valable 30 min)
+-- prouve que l'envoi vient d'un compte connecté.
+create table if not exists b24_photos (
+  id          bigint generated always as identity primary key,
+  activity_id text not null references b24_activites(id) on delete cascade,
+  path        text not null unique,
+  author      text not null,
+  author_key  text not null,
+  at          timestamptz not null default now()
+);
+alter table b24_photos enable row level security;
+drop policy if exists b24_photo_lire on b24_photos;
+create policy b24_photo_lire on b24_photos for select to anon, authenticated using (true);
+
+create table if not exists b24_tickets (
+  ticket     text primary key,
+  author_key text not null,
+  expires    timestamptz not null
+);
+alter table b24_tickets enable row level security;   -- aucune règle : illisible depuis la page
+
+create or replace function b24_ticket_ok(p_name text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from b24_tickets where ticket = split_part(p_name, '/', 1) and expires > now());
+$$;
+grant execute on function b24_ticket_ok(text) to anon, authenticated;
+
+create or replace function b24_ticket_photo(p_key text, p_pass text, p_session text, p_id text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass); t text := encode(gen_random_bytes(12), 'hex');
+begin
+  perform b24_session_ok(p_session);
+  if not exists (select 1 from b24_activites where id = p_id and done_at is not null) then
+    raise exception 'Valide d''abord l''activité pour ajouter des photos';
+  end if;
+  delete from b24_tickets where expires < now() - interval '1 day';
+  insert into b24_tickets (ticket, author_key, expires) values (t, c.key, now() + interval '30 minutes');
+  return t;
+end $$;
+grant execute on function b24_ticket_photo(text,text,text,text) to anon, authenticated;
+
+create or replace function b24_ajouter_photo(p_key text, p_pass text, p_session text, p_id text, p_path text)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  if not exists (select 1 from b24_tickets where ticket = split_part(p_path, '/', 1) and author_key = c.key) then
+    raise exception 'Photo refusée';
+  end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'b24-photos' and name = p_path) then
+    raise exception 'Photo introuvable';
+  end if;
+  if not exists (select 1 from b24_activites where id = p_id and done_at is not null) then
+    raise exception 'Activité pas encore faite';
+  end if;
+  if (select count(*) from b24_photos where activity_id = p_id) >= 100 then
+    raise exception 'Maximum 100 photos par activité';
+  end if;
+  insert into b24_photos (activity_id, path, author, author_key) values (p_id, p_path, c.name, c.key)
+  on conflict (path) do nothing;
+end $$;
+grant execute on function b24_ajouter_photo(text,text,text,text,text) to anon, authenticated;
+
+create or replace function b24_effacer_photo(p_key text, p_pass text, p_session text, p_photo bigint)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  delete from b24_photos where id = p_photo and author_key = c.key;
+  if not found then raise exception 'Tu ne peux supprimer que tes propres photos'; end if;
+end $$;
+grant execute on function b24_effacer_photo(text,text,text,bigint) to anon, authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('b24-photos', 'b24-photos', true, 6291456, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists b24_photos_envoi on storage.objects;
+create policy b24_photos_envoi on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'b24-photos' and public.b24_ticket_ok(name));
+drop policy if exists b24_photos_voir on storage.objects;
+create policy b24_photos_voir on storage.objects for select to anon, authenticated
+  using (bucket_id = 'b24-photos');
+
+do $$ begin
+  begin alter publication supabase_realtime add table b24_photos; exception when duplicate_object then null; end;
+end $$;

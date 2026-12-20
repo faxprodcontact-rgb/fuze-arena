@@ -25,11 +25,13 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
 - `foot/` : faire deux équipes équilibrées pour le foot en salle.
 - `bayonne/` : « 24 h à Bayonne », propositions d'activités et votes entre potes. Installable sur
   l'écran d'accueil (`bayonne/manifest.webmanifest`, icônes dans `bayonne/icons/`). Données dans le
-  même projet Supabase que le jeu, tables `b24_comptes`, `b24_activites`, `b24_votes`
-  (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 5 idées, filles 3 ;
+  même projet Supabase que le jeu, tables `b24_comptes`, `b24_activites`, `b24_votes`, `b24_photos`
+  (+ stockage public `b24-photos`, envoi autorisé par un ticket `b24_ticket_photo`) (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 5 idées, filles 3 ;
   une voix par idée ; les 10 premières (votes, puis la plus récente) ayant au moins 1 voix forment
   le programme.
-  La page lit tout, mais n'écrit que par les fonctions `b24_login/ajouter_idee/effacer_idee/donner_voix/cocher`
+  Chacun peut modifier ses idées (`b24_modifier_idee`) ; compteur facultatif par idée (`b24_compter`, −1 à
+  chaque fois) ; photos sur les activités faites (`b24_ticket_photo`, `b24_ajouter_photo`, `b24_effacer_photo`).
+  La page lit tout, mais n'écrit que par les fonctions `b24_*` ci-dessus et `b24_login/ajouter_idee/effacer_idee/donner_voix/cocher`
   (cocher = marquer une idée du programme comme faite, avec l'heure et un classement de 1 à 3 gars ;
   la page en tire un classement général : 1er 3 pts, 2e 2 pts, 3e 1 pt).
   Déconnecter tout le monde : changer `b24_reglages.session` (commande en tête de `serveur/bayonne.sql`).

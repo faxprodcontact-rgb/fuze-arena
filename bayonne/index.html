@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-19.7";
+const BUILD = "2026-12-20.1";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -135,6 +135,7 @@ h2{font-size:30px;margin-bottom:14px}
 .vote{height:46px;padding:0 18px;border:2px solid var(--dark);border-radius:14px;background:transparent;font-weight:800}
 .vote[aria-pressed=true]{background:var(--dark);color:var(--onDark)}
 .vote:disabled{opacity:.35;cursor:default}
+.edit{height:46px;padding:0 12px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font-weight:700}
 .del{height:46px;padding:0 12px;border:0;border-radius:14px;background:var(--bg);color:var(--mute);font-weight:600}
 .empty{padding:30px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:22px;grid-column:1/-1}
 
@@ -171,6 +172,31 @@ dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
 .podActs .cta{flex:1}
 .linkBtn{background:none;border:0;padding:6px 0;color:var(--mute);font-weight:600;text-decoration:underline}
 .undo{width:100%;margin-top:10px;height:44px;border-radius:14px;border:0;background:var(--bg);color:var(--red);font-weight:700}
+/* Compteur */
+.cnt{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cnt .n{font-family:Anton,Impact,sans-serif;font-size:28px;line-height:1;margin-inline-end:4px}
+.cnt .n small{font:600 13px "Hanken Grotesk",sans-serif;color:var(--mute)}
+.cnt .moins{min-height:44px;min-width:64px;padding:0 14px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:18px}
+.cnt .annul{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--mute);font-weight:700;font-size:13px}
+.cnt button:disabled{opacity:.35}
+.cnt .ok{font-weight:800;color:var(--green)}
+/* Photos */
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-top:10px}
+.ph button{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.addPh{margin-top:8px;min-height:42px;padding:4px 14px;border-radius:12px;border:2px dashed currentColor;background:transparent;color:var(--ink);font-weight:800;font-size:14px}
+.addPh:disabled{opacity:.5}
+dialog.view{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;color:#fff}
+dialog.view::backdrop{background:#000}
+.view .img{position:absolute;inset:max(64px,calc(env(safe-area-inset-top) + 64px)) 0 max(80px,calc(env(safe-area-inset-bottom) + 80px));display:flex;align-items:center;justify-content:center}
+.view .img img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.view .bar{position:absolute;inset-inline:0;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.view .bar.h{top:0;padding-top:max(8px,env(safe-area-inset-top))}
+.view .bar.b{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between}
+.view .bar span{flex:1;font-size:14px;opacity:.85;overflow-wrap:anywhere}
+.view button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px}
+.view .nav{font-size:22px}
+.view .suppr{background:rgba(224,82,90,.85)}
 /* Classement des gars */
 .pdm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:10px 0 16px}
 .pdm>div{text-align:center;min-width:0}
@@ -263,6 +289,7 @@ dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
             <select id="pWhen"><option>Peu importe</option><option>Matin</option><option>Midi</option><option>Après-midi</option><option>Soir</option><option>Nuit</option></select>
           </label>
           <label>Détail (facultatif)<textarea id="pNote" maxlength="240" placeholder="Lieu, prix, pourquoi c'est génial…"></textarea></label>
+          <label>Compteur (facultatif)<input id="pCount" type="number" min="1" max="999" inputmode="numeric" placeholder="ex. 15 pour « boire 15 bières »"></label>
           <button class="cta" id="pBtn" type="submit">Ajouter</button>
           <p class="hint" id="pHint" role="status"></p>
         </form>
@@ -273,6 +300,7 @@ dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
           <li><span>Propose tes idées ici : <b>5 maximum</b> pour les gars, <b>3 maximum</b> pour les filles.</span></li>
           <li><span>Dans <b>Idées et votes</b>, vote pour toutes les idées qui te plaisent (<b>une voix par idée</b>).</span></li>
           <li><span>Les <b>10 idées</b> qui ont le plus de voix (au moins 1) forment le <b>Programme</b>. Les autres sont grisées.</span></li>
+          <li><span>Une fois une activité faite, ajoutez-y vos <b>photos</b> 📷 : tout le monde les voit.</span></li>
         </ol>
       </div>
     </div>
@@ -305,6 +333,35 @@ dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
   </div>
   <button class="undo" type="button" id="podUndo" hidden>Décocher l'activité (efface l'heure et le classement)</button>
 </dialog>
+
+<dialog class="pod" id="editDlg" aria-labelledby="editH">
+  <div class="lbl">Ton idée</div>
+  <h2 id="editH">Modifier</h2>
+  <form class="form" id="editForm" method="dialog" style="margin-top:12px">
+    <label>Activité<input id="eTitle" maxlength="80" required></label>
+    <label>Moment
+      <select id="eWhen"><option>Peu importe</option><option>Matin</option><option>Midi</option><option>Après-midi</option><option>Soir</option><option>Nuit</option></select>
+    </label>
+    <label>Détail (facultatif)<textarea id="eNote" maxlength="240"></textarea></label>
+    <label>Compteur (facultatif)<input id="eCount" type="number" min="1" max="999" inputmode="numeric" placeholder="vide = pas de compteur"></label>
+    <p class="hint">Les votes sont gardés.</p>
+    <div class="podActs" style="margin-top:0">
+      <button class="btn ghost" type="button" id="editCancel">Annuler</button>
+      <button class="cta" type="submit" id="editOk">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="view" id="viewDlg" aria-label="Photo">
+  <div class="bar h"><span id="viewCap"></span><button type="button" id="viewClose">Fermer ✕</button></div>
+  <div class="img"><img id="viewImg" alt=""></div>
+  <div class="bar b">
+    <button class="nav" type="button" id="viewPrev" aria-label="Photo précédente">‹</button>
+    <button class="suppr" type="button" id="viewDel" hidden>Supprimer ma photo</button>
+    <button class="nav" type="button" id="viewNext" aria-label="Photo suivante">›</button>
+  </div>
+</dialog>
+<input type="file" id="photoIn" accept="image/*" multiple hidden>
 </div>
 
 <script type="module">
@@ -348,7 +405,7 @@ const MED = ["🥇", "🥈", "🥉"], PTS = [3, 2, 1];   // points : 1er 3, 2e 2
 const normPass = p => String(p||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"");
 let acc = null; try { acc = JSON.parse(localStorage.getItem("b24-compte") || "null"); } catch(e) {}
 if (acc && !acc.session) { acc = null; try { localStorage.removeItem("b24-compte"); } catch(e) {} }  // connexions d'avant : on redemande
-let justAdded = false, sb = null, acts = [], votes = [], loaded = {a:false,v:false}, busy = false, seen = null, isLive = false, loginErr = "";
+let justAdded = false, sb = null, acts = [], votes = [], photos = [], loaded = {a:false,v:false}, busy = false, seen = null, isLive = false, loginErr = "";
 
 function setAcc(a){
   acc = a;
@@ -416,12 +473,18 @@ function fmtDone(iso){
   return d.toDateString() === new Date().toDateString() ? `à ${t}` : `${d.toLocaleDateString("fr-FR", { weekday: "long" })} à ${t}`;
 }
 const plural = (n, w) => `${n} ${w}${n>1?"s":""}`;
+// Photos : stockage public « b24-photos » ; chaque photo a une miniature « …_p.jpg ».
+const photoUrl = path => `${SUPABASE_URL}/storage/v1/object/public/b24-photos/${path.split("/").map(encodeURIComponent).join("/")}`;
+const thumbUrl = path => photoUrl(path.replace(/\.jpg$/, "_p.jpg"));
+let uploading = null;
 
 function render(){
   const ok = loaded.a && loaded.v;
   const mine = myVotes(), nP = myProps(), MP = maxProps();
   const {c, who} = tally();
   const ranked = ranking(c);
+  const phOf = {}; for (const ph of photos) (phOf[ph.activity_id] ||= []).push(ph);
+  const nPh = Object.fromEntries(Object.entries(phOf).map(([k,l]) => [k, l.length]));
 
   $("stP").textContent = acc ? `${nP}/${MP}` : "–";
   $("stV").textContent = acc ? `${mine.size}/${acts.length}` : "–";
@@ -444,11 +507,11 @@ function render(){
     const isNew = seen && !seen.has(a.id);
     feed += `<article class="card${isNew?" new":""}${keep?"":" out"}" style="--c:${colorOf(a.author)}">
       <div class="top"><b><span class="pos">${i+1}</span>${esc(a.title)}</b><div class="count">${n}<small>vote${n>1?"s":""}</small></div></div>
-      <div class="chips">${keep ? "" : `<span class="chip no">Non retenue</span>`}<span class="chip">${esc(a.moment||"Peu importe")}</span></div>
+      <div class="chips">${keep ? "" : `<span class="chip no">Non retenue</span>`}<span class="chip">${esc(a.moment||"Peu importe")}</span>${a.compteur ? `<span class="chip">🔢 Compteur : ${a.compteur}</span>` : ""}${a.done_at ? `<span class="chip">✓ Faite</span>` : ""}${nPh[a.id] ? `<span class="chip">📷 ${nPh[a.id]}</span>` : ""}</div>
       ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
       <div class="voters">${names.length ? names.map(v => `<span class="av" style="--g:${colorOf(v)}"><i>${esc(v.trim().charAt(0).toUpperCase())}</i>${esc(v)}</span>`).join("") : `<span class="nobody">Pas encore de vote</span>`}</div>
       <div class="foot"><span class="by">par ${esc(a.author)}</span>
-        ${isMine ? `<button class="del" data-del="${esc(a.id)}">Supprimer</button>` : ""}
+        ${isMine ? `<button class="edit" data-edit="${esc(a.id)}">Modifier</button><button class="del" data-del="${esc(a.id)}">Supprimer</button>` : ""}
         ${acc ? `<button class="vote" data-vote="${esc(a.id)}" aria-pressed="${on}">${on ? "✓ Voté" : "Voter"}</button>` : ""}
       </div></article>`;
   });
@@ -466,8 +529,15 @@ function render(){
       : acc ? `<button class="done" type="button" data-done="${esc(a.id)}" aria-pressed="${done}">${done ? `✓ Fait ${esc(fmtDone(a.done_at))}` : "☐ Marquer comme fait"}</button>`
       : done ? `<span class="doneTxt">✓ Fait ${esc(fmtDone(a.done_at))}</span>` : "";
     const pod = done && a.podium?.length ? `<div class="podium">${a.podium.map((k,j) => `<span>${MED[j]} ${esc(NAMES[k]||k)}</span>`).join("")}</div>` : "";
+    const reste = a.compteur ? a.compteur - (a.compteur_fait||0) : 0;
+    const cnt = !a.compteur || !(keep || done) ? "" : `<div class="cnt"><span class="n">${reste}<small> / ${a.compteur} restant${reste>1?"s":""}</small></span>
+      ${acc ? `<button class="moins" type="button" data-cnt="${esc(a.id)}" data-d="1" ${reste<=0?"disabled":""}>−1</button><button class="annul" type="button" data-cnt="${esc(a.id)}" data-d="-1" ${(a.compteur_fait||0)<=0?"disabled":""}>↺ Annuler</button>` : ""}
+      ${reste<=0 ? `<span class="ok">Terminé 🎉</span>` : ""}</div>`;
+    const list = (phOf[a.id]||[]).sort((x,y) => Date.parse(x.at) - Date.parse(y.at));
+    const gal = !done ? "" : `${list.length ? `<div class="ph">${list.map(ph => `<button type="button" data-ph="${ph.id}" aria-label="Photo de ${esc(ph.author)}"><img src="${esc(thumbUrl(ph.path))}" data-full="${esc(photoUrl(ph.path))}" loading="lazy" alt=""></button>`).join("")}</div>` : ""}
+      ${acc ? `<button class="addPh" type="button" data-addph="${esc(a.id)}" ${uploading?"disabled":""}>${uploading === a.id ? "Envoi en cours…" : "📷 Ajouter des photos"}</button>` : ""}`;
     html += `<div class="pr ${keep?"in":"out"}${done?" fait":""}"><div class="rank">${i+1}</div>
-      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div>${check}${pod}</div>
+      <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div>${check}${pod}${cnt}${gal}</div>
       <div class="score">${n}<small>voix</small></div></div>`;
   });
   $("planHint").textContent = (voters.length ? `Ont voté : ${voters.join(", ")}. ` : "Personne n'a encore voté. ") + "Les 10 idées qui ont le plus de voix forment le programme (il faut au moins 1 voix). À égalité, la plus récente passe devant.";
@@ -511,9 +581,14 @@ async function loadVotes(){
   if (error) throw error;
   votes = data; loaded.v = true;
 }
+async function loadPhotos(){
+  const { data, error } = await sb.from("b24_photos").select("id,activity_id,path,author,author_key,at");
+  if (!error) photos = data;
+}
 async function refresh(which){
+  const need = w => !which || which === w;
   try {
-    await Promise.all([which !== "v" && loadActs(), which !== "a" && loadVotes()].filter(Boolean));
+    await Promise.all([need("a") && loadActs(), need("v") && loadVotes(), need("p") && loadPhotos()].filter(Boolean));
     render();
     if (isLive) status("En direct", "live");
   } catch(err) { status("Lecture impossible : " + frErr(err), "err"); }
@@ -582,6 +657,117 @@ async function saveDone(on){
 $("podOk").onclick = () => saveDone(true);
 $("podUndo").onclick = () => { if (confirm(`Décocher « ${podAct?.title} » ? L'heure et le classement seront effacés.`)) saveDone(false); };
 
+// --- Compteur, modification, photos ---
+const countVal = inp => { const n = Math.round(Number(inp.value)); return n >= 1 && n <= 999 ? n : null; };
+document.addEventListener("click", async e => {
+  const cb = e.target.closest("[data-cnt]"), eb = e.target.closest("[data-edit]"), ab = e.target.closest("[data-addph]"), pb = e.target.closest("[data-ph]");
+  if (pb) return openView(Number(pb.dataset.ph));
+  if (!sb || !acc) return;
+  if (cb) {                                  // −1 : une de faite ; ↺ : on annule la dernière
+    const a = acts.find(x => x.id === cb.dataset.cnt), d = Number(cb.dataset.d);
+    if (!a?.compteur) return;
+    a.compteur_fait = Math.max(0, Math.min(a.compteur, (a.compteur_fait||0) + d)); render();
+    const { error } = await sb.rpc("b24_compter", { ...auth(), p_id: a.id, p_delta: d });
+    if (lost(error)) return kick();
+    if (error) { oops("Compteur non enregistré", error); refresh("a"); }
+  }
+  if (eb) openEdit(eb.dataset.edit);
+  if (ab && !uploading) { photoFor = ab.dataset.addph; $("photoIn").click(); }
+});
+
+let editId = null;
+function openEdit(id){
+  const a = acts.find(x => x.id === id); if (!a) return;
+  editId = id;
+  $("eTitle").value = a.title; $("eWhen").value = a.moment || "Peu importe"; $("eNote").value = a.note || ""; $("eCount").value = a.compteur || "";
+  $("editOk").disabled = false; $("editDlg").showModal();
+}
+$("editCancel").onclick = () => $("editDlg").close();
+$("editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = acts.find(x => x.id === editId), title = $("eTitle").value.trim();
+  if (!a || !title) return;
+  const ch = { title, moment: $("eWhen").value, note: $("eNote").value.trim(), compteur: countVal($("eCount")) };
+  $("editOk").disabled = true;
+  const { error } = await sb.rpc("b24_modifier_idee", { ...auth(), p_id: a.id, p_title: ch.title, p_moment: ch.moment, p_note: ch.note, p_compteur: ch.compteur });
+  $("editDlg").close();
+  if (lost(error)) return kick();
+  if (error) return oops("Modification impossible", error);
+  Object.assign(a, ch, { compteur_fait: Math.min(a.compteur_fait||0, ch.compteur||0) }); render(); refresh("a");
+});
+
+// Photos : réduites sur le téléphone (1600 px + miniature 420 px) avant l'envoi.
+let photoFor = null;
+async function shrink(file, max, q){
+  let img;
+  try { img = await createImageBitmap(file); }
+  catch(e) { img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); }); }
+  const k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  return await new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error("image illisible")), "image/jpeg", q));
+}
+$("photoIn").addEventListener("change", async () => {
+  const files = [...$("photoIn").files], a = acts.find(x => x.id === photoFor);
+  $("photoIn").value = "";
+  if (!files.length || !a || !acc || uploading) return;
+  uploading = a.id; render();
+  const { data: ticket, error } = await sb.rpc("b24_ticket_photo", { ...auth(), p_id: a.id });
+  if (lost(error)) { uploading = null; return kick(); }
+  if (error || !ticket) { uploading = null; render(); return oops("Envoi impossible", error); }
+  const st = sb.storage.from("b24-photos");
+  let ok = 0, last = null;
+  for (const [i, f] of files.entries()) {
+    status(`Envoi des photos : ${i+1} sur ${files.length}…`);
+    try {
+      const [big, small] = [await shrink(f, 1600, .82), await shrink(f, 420, .7)];
+      const name = `${ticket}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`;
+      const up = await st.upload(name + ".jpg", big, { contentType: "image/jpeg", cacheControl: "31536000" });
+      if (up.error) throw up.error;
+      await st.upload(name + "_p.jpg", small, { contentType: "image/jpeg", cacheControl: "31536000" });
+      const { error: e2 } = await sb.rpc("b24_ajouter_photo", { ...auth(), p_id: a.id, p_path: name + ".jpg" });
+      if (e2) throw e2;
+      ok++;
+    } catch(err) { last = err; }
+  }
+  uploading = null;
+  await refresh("p");
+  if (last) oops(ok ? `${ok} photo${ok>1?"s":""} envoyée${ok>1?"s":""}, ${files.length-ok} ratée${files.length-ok>1?"s":""}` : "Photo non envoyée", last);
+  else { status(`${ok} photo${ok>1?"s":""} ajoutée${ok>1?"s":""} !`, "live"); setTimeout(() => { if (isLive) status("En direct", "live"); }, 4000); }
+});
+
+// Visionneuse : plein écran, photo par photo pour l'activité
+let viewList = [], viewI = 0;
+function openView(id){
+  const ph = photos.find(x => x.id === id); if (!ph) return;
+  viewList = photos.filter(x => x.activity_id === ph.activity_id).sort((x,y) => Date.parse(x.at) - Date.parse(y.at));
+  viewI = viewList.indexOf(ph); drawView(); $("viewDlg").showModal();
+}
+function drawView(){
+  const ph = viewList[viewI]; if (!ph) return $("viewDlg").close();
+  const a = acts.find(x => x.id === ph.activity_id);
+  $("viewImg").src = photoUrl(ph.path);
+  $("viewCap").textContent = `${a ? a.title + " · " : ""}${ph.author}, ${fmtDone(ph.at)} · ${viewI+1}/${viewList.length}`;
+  $("viewPrev").disabled = viewI <= 0; $("viewNext").disabled = viewI >= viewList.length - 1;
+  $("viewDel").hidden = !acc || ph.author_key !== acc.key;
+}
+$("viewPrev").onclick = () => { viewI--; drawView(); };
+$("viewNext").onclick = () => { viewI++; drawView(); };
+$("viewClose").onclick = () => $("viewDlg").close();
+$("viewDlg").addEventListener("keydown", e => { if (e.key === "ArrowLeft" && viewI > 0) { viewI--; drawView(); } if (e.key === "ArrowRight" && viewI < viewList.length - 1) { viewI++; drawView(); } });
+{ let x0 = null; const v = $("viewDlg");
+  v.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  v.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (dx > 50 && viewI > 0) { viewI--; drawView(); } else if (dx < -50 && viewI < viewList.length - 1) { viewI++; drawView(); } }); }
+$("viewDel").onclick = async () => {
+  const ph = viewList[viewI]; if (!ph || !confirm("Supprimer cette photo ?")) return;
+  const { error } = await sb.rpc("b24_effacer_photo", { ...auth(), p_photo: ph.id });
+  if (lost(error)) { $("viewDlg").close(); return kick(); }
+  if (error) return oops("Suppression impossible", error);
+  photos = photos.filter(x => x.id !== ph.id); viewList.splice(viewI, 1); viewI = Math.min(viewI, viewList.length - 1);
+  render(); drawView();
+};
+
 $("propForm").addEventListener("submit", async e => {
   e.preventDefault();
   const title = $("pTitle").value.trim();
@@ -589,14 +775,14 @@ $("propForm").addEventListener("submit", async e => {
   busy = true; render();
   const row = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    title, dur: 1, moment: $("pWhen").value, note: $("pNote").value.trim()
+    title, dur: 1, moment: $("pWhen").value, note: $("pNote").value.trim(), compteur: countVal($("pCount")), compteur_fait: 0
   };
-  const { error } = await sb.rpc("b24_ajouter_idee", { ...auth(), p_id: row.id, p_title: row.title, p_dur: row.dur, p_moment: row.moment, p_note: row.note });
+  const { error } = await sb.rpc("b24_ajouter_idee", { ...auth(), p_id: row.id, p_title: row.title, p_dur: row.dur, p_moment: row.moment, p_note: row.note, p_compteur: row.compteur });
   if (lost(error)) kick(); else if (error) oops("Proposition non enregistrée", error);
   else {
     acts = [...acts, { ...row, author: acc.name, author_key: acc.key, at: new Date().toISOString() }];
     justAdded = true; clearTimeout(window.__ja); window.__ja = setTimeout(() => { justAdded = false; render(); }, 6000);
-    $("pTitle").value = ""; $("pNote").value = ""; $("pWhen").value = "Peu importe";
+    $("pTitle").value = ""; $("pNote").value = ""; $("pCount").value = ""; $("pWhen").value = "Peu importe";
   }
   busy = false; render();
 });
@@ -653,6 +839,7 @@ drawWho(); render();
   sb.channel("b24")
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_activites" }, () => refresh("a"))
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_votes" }, () => refresh("v"))
+    .on("postgres_changes", { event: "*", schema: "public", table: "b24_photos" }, () => refresh("p"))
     .subscribe(st => {
       isLive = st === "SUBSCRIBED";
       if (isLive) { status("En direct", "live"); refresh(); }
