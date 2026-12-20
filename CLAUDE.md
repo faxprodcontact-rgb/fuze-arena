@@ -29,7 +29,7 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   (+ stockage public `b24-photos`, envoi autorisé par un ticket `b24_ticket_photo`) (`serveur/bayonne.sql`). 6 comptes fixes (prénom + « prénom2026 ») : gars 5 idées, filles 3 ;
   une voix par idée ; les 10 premières (votes, puis la plus récente) ayant au moins 1 voix forment
   le programme.
-  Chacun peut modifier ses idées (`b24_modifier_idee`) ; compteur facultatif par idée (`b24_compter`, −1 à
+  Tout le monde peut modifier toutes les idées (`b24_modifier_idee`), seul l'auteur peut la supprimer ; compteur facultatif par idée (`b24_compter`, −1 à
   chaque fois) ; photos sur les activités faites (`b24_ticket_photo`, `b24_ajouter_photo`, `b24_effacer_photo`).
   La page lit tout, mais n'écrit que par les fonctions `b24_*` ci-dessus et `b24_login/ajouter_idee/effacer_idee/donner_voix/cocher`
   (cocher = marquer une idée du programme comme faite, avec l'heure et un classement de 1 à 3 gars ;

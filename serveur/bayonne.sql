@@ -218,7 +218,7 @@ begin
 end $$;
 grant execute on function b24_ajouter_idee(text,text,text,text,text,numeric,text,text,int) to anon, authenticated;
 
--- Modifier sa propre idée (les votes restent). Le compteur garde ce qui a déjà été fait.
+-- Modifier une idée (tout le monde peut modifier toutes les idées ; les votes restent). Le compteur garde ce qui a déjà été fait.
 create or replace function b24_modifier_idee(p_key text, p_pass text, p_session text, p_id text, p_title text,
                                               p_moment text, p_note text, p_compteur int default null)
 returns void language plpgsql security definer set search_path = public, extensions as $$
@@ -227,8 +227,8 @@ begin
   perform b24_session_ok(p_session);
   update b24_activites set title = trim(p_title), moment = p_moment, note = coalesce(trim(p_note), ''),
     compteur = nullif(p_compteur, 0), compteur_fait = least(compteur_fait, coalesce(nullif(p_compteur, 0), 0))
-  where id = p_id and author_key = c.key;
-  if not found then raise exception 'Tu ne peux modifier que tes propres idées'; end if;
+  where id = p_id;
+  if not found then raise exception 'Idée introuvable'; end if;
 end $$;
 grant execute on function b24_modifier_idee(text,text,text,text,text,text,text,int) to anon, authenticated;
 

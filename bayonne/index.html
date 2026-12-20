@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-20.2";
+const BUILD = "2026-12-20.3";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -335,7 +335,7 @@ dialog.view::backdrop{background:#000}
 </dialog>
 
 <dialog class="pod" id="editDlg" aria-labelledby="editH">
-  <div class="lbl">Ton idée</div>
+  <div class="lbl" id="editLbl">Idée</div>
   <h2 id="editH">Modifier</h2>
   <form class="form" id="editForm" method="dialog" style="margin-top:12px">
     <label>Activité<input id="eTitle" maxlength="80" required></label>
@@ -511,7 +511,8 @@ function render(){
       ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
       <div class="voters">${names.length ? names.map(v => `<span class="av" style="--g:${colorOf(v)}"><i>${esc(v.trim().charAt(0).toUpperCase())}</i>${esc(v)}</span>`).join("") : `<span class="nobody">Pas encore de vote</span>`}</div>
       <div class="foot"><span class="by">par ${esc(a.author)}</span>
-        ${isMine ? `<button class="edit" data-edit="${esc(a.id)}">Modifier</button><button class="del" data-del="${esc(a.id)}">Supprimer</button>` : ""}
+        ${acc ? `<button class="edit" data-edit="${esc(a.id)}">Modifier</button>` : ""}
+        ${isMine ? `<button class="del" data-del="${esc(a.id)}">Supprimer</button>` : ""}
         ${acc ? `<button class="vote" data-vote="${esc(a.id)}" aria-pressed="${on}">${on ? "✓ Voté" : "Voter"}</button>` : ""}
       </div></article>`;
   });
@@ -679,6 +680,7 @@ let editId = null;
 function openEdit(id){
   const a = acts.find(x => x.id === id); if (!a) return;
   editId = id;
+  $("editLbl").textContent = a.author_key === acc.key ? "Ton idée" : `Idée de ${a.author}`;
   $("eTitle").value = a.title; $("eWhen").value = a.moment || "Peu importe"; $("eNote").value = a.note || ""; $("eCount").value = a.compteur || "";
   $("editOk").disabled = false; $("editDlg").showModal();
 }
