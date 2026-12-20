@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-20.3";
+const BUILD = "2026-12-20.4";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -57,6 +57,12 @@ button{cursor:pointer}
 .hero .txt{padding:22px 24px 0;position:relative;z-index:1}
 .hero h1{font-size:clamp(44px,7.5vw,88px);letter-spacing:.5px}
 .hero p{margin:8px 0 0;max-width:36ch;opacity:.9}
+.clock{margin-top:16px}
+.clock .cl{font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:1px;opacity:.9}
+.clock .tm{font-family:Anton,Impact,sans-serif;font-size:clamp(64px,16vw,124px);line-height:1;letter-spacing:2px;font-variant-numeric:tabular-nums;margin-top:2px}
+.clock .cbar{height:12px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden;max-width:560px}
+.clock .cbar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width 1s linear}
+.clock .cl2{font-size:13px;opacity:.8;margin-top:6px}
 .hero svg{display:block;width:100%;height:auto;margin-top:auto}
 .wave{animation:sway 6s ease-in-out infinite alternate}
 @keyframes sway{to{transform:translateX(-24px)}}
@@ -232,6 +238,7 @@ dialog.view::backdrop{background:#000}
     <div class="txt">
       <h1>24 h à Bayonne</h1>
       <p>Chacun propose, tout le monde vote. Les 10 idées qui ont le plus de voix font le programme.</p>
+      <div class="clock" role="timer" aria-live="off"><div class="cl" id="clkL">Ça commence dans</div><div class="tm" id="clkT">--:--:--</div><div class="cbar"><i id="clkB"></i></div><div class="cl2" id="clkS">Dimanche 20 décembre, 12 h → lundi 21 décembre, 12 h</div></div>
     </div>
     <svg viewBox="0 0 800 230" role="img" aria-label="Façades colorées des quais de la Nive, flèches de la cathédrale au fond">
       <g fill="#fff" opacity=".22">
@@ -826,6 +833,20 @@ $("propForm").addEventListener("submit", async e => {
   if (window.__bip) open("prompt");
   else if (ios) open("ios");
   else if (android) setTimeout(() => { if (!window.__bip) open("android"); }, 2500);
+}
+
+// --- Chrono des 24 h : de dimanche 20/12/2026 à 12 h pile à lundi 21/12 à 12 h (heure de Paris) ---
+{
+  const T0 = Date.parse("2026-12-20T12:00:00+01:00"), T1 = T0 + 24*3600e3;
+  const two = n => String(n).padStart(2, "0");
+  const fmt = ms => { const t = Math.max(0, Math.ceil(ms/1000)); return `${two(Math.floor(t/3600))}:${two(Math.floor(t/60)%60)}:${two(t%60)}`; };
+  const tick = () => {
+    const now = Date.now();
+    if (now < T0) { $("clkL").textContent = "Ça commence dans"; $("clkT").textContent = fmt(T0 - now); $("clkB").style.width = "0%"; }
+    else if (now < T1) { $("clkL").textContent = "Il reste"; $("clkT").textContent = fmt(T1 - now); $("clkB").style.width = ((now - T0) / (T1 - T0) * 100).toFixed(2) + "%"; }
+    else { $("clkL").textContent = "C'est fini ! Milesker 🎉"; $("clkT").textContent = "00:00:00"; $("clkB").style.width = "100%"; }
+  };
+  tick(); setInterval(tick, 1000);
 }
 
 // --- Démarrage + synchro en direct ---
