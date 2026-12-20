@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-20.4";
+const BUILD = "2026-12-20.5";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -203,6 +203,42 @@ dialog.view::backdrop{background:#000}
 .view button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px}
 .view .nav{font-size:22px}
 .view .suppr{background:rgba(224,82,90,.85)}
+/* Défis + points d'équipe */
+.defz{display:grid;gap:12px;margin:12px 0;grid-template-columns:minmax(0,1fr)}
+.teamsc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--dark);color:var(--onDark);border:0}
+.teamsc .big{font-size:clamp(48px,10vw,72px);line-height:1}
+.teamsc .big small{font:700 15px "Hanken Grotesk",sans-serif;opacity:.75;margin-inline-start:6px}
+.teamsc .lbl{color:inherit;opacity:.75}
+.teamsc .sd{flex:1 1 200px;font-size:14px;opacity:.85}
+.teamsc .nb{flex:1 1 100%;font-size:14px}
+.teamsc .nb button{height:44px;border-radius:12px;border:0;background:#fff;color:#1f1b18;font-weight:800;padding:0 16px}
+.defi{border-radius:24px;padding:18px;background:var(--red);color:#fff;display:grid;gap:10px;box-shadow:0 10px 30px rgba(184,34,44,.25)}
+.defi[data-st=nouveau]{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(184,34,44,.25),0 10px 30px rgba(184,34,44,.35)}}
+@media(prefers-reduced-motion:reduce){.defi[data-st=nouveau]{animation:none}}
+.defi[data-st=encours],.defi[data-st=delai]{background:var(--green);box-shadow:none}
+.defi .dtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.defi h2{font-size:clamp(30px,7vw,44px)}
+.defi p{margin:0;font-size:16px;opacity:.95}
+.defi .dpts{display:flex;gap:8px;flex-wrap:wrap}
+.defi .dpts span{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.defi .chr{font-family:Anton,Impact,sans-serif;font-size:clamp(48px,13vw,80px);line-height:1;font-variant-numeric:tabular-nums}
+.defi .chr small{display:block;font:800 13px "Hanken Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+.defi .dact{display:flex;gap:8px;flex-wrap:wrap}
+.defi .dact button{flex:1 1 140px;min-height:54px;border-radius:16px;border:0;font-weight:800;font-size:17px;background:#fff;color:#1f1b18}
+.defi .dact button.non{background:rgba(255,255,255,.18);color:#fff;flex:0 1 140px}
+.defi .addPh{color:#fff;margin-top:0}
+.defi .ph{margin-top:0}
+.tease{text-align:center;font-weight:700;color:var(--mute);padding:6px;margin:0}
+.hist summary{cursor:pointer;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary::after{content:"▾";color:var(--mute)}
+.hist[open] summary::after{content:"▴"}
+.hrow{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
+.hrow:first-of-type{margin-top:10px}
+.hrow .hh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.hrow .res{font-weight:800;white-space:nowrap}
+.res.ok{color:var(--green)}.res.ko{color:var(--red)}.res.nul{color:var(--mute)}
 /* Classement des gars */
 .pdm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:10px 0 16px}
 .pdm>div{text-align:center;min-width:0}
@@ -263,6 +299,16 @@ dialog.view::backdrop{background:#000}
       <div><div class="lbl">Tes votes</div><div class="big" id="stV">–</div><div class="dots" id="dotsV"></div></div>
     </div>
   </div>
+</section>
+
+<section class="defz" id="defis" aria-label="Défis et points de l'équipe">
+  <div class="t teamsc">
+    <div><div class="lbl">Points de l'équipe</div><div class="big" id="scT">0</div></div>
+    <div class="sd" id="scD"></div>
+    <div class="nb" id="notif"></div>
+  </div>
+  <div id="defNow" style="display:grid;gap:12px"></div>
+  <details class="t hist" id="defHist" hidden><summary id="defHistT">Défis passés</summary><div id="defHistL"></div></details>
 </section>
 
 <aside class="t inst" id="inst" hidden aria-label="Installer l'appli">
@@ -412,7 +458,7 @@ const MED = ["🥇", "🥈", "🥉"], PTS = [3, 2, 1];   // points : 1er 3, 2e 2
 const normPass = p => String(p||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"");
 let acc = null; try { acc = JSON.parse(localStorage.getItem("b24-compte") || "null"); } catch(e) {}
 if (acc && !acc.session) { acc = null; try { localStorage.removeItem("b24-compte"); } catch(e) {} }  // connexions d'avant : on redemande
-let justAdded = false, sb = null, acts = [], votes = [], photos = [], loaded = {a:false,v:false}, busy = false, seen = null, isLive = false, loginErr = "";
+let justAdded = false, sb = null, acts = [], votes = [], photos = [], defis = [], loaded = {a:false,v:false}, busy = false, seen = null, isLive = false, loginErr = "";
 
 function setAcc(a){
   acc = a;
@@ -428,6 +474,7 @@ function drawWho(){
        <button class="btn" type="submit" id="logBtn">Se connecter</button>
        <p class="hint err" id="logErr" role="alert">${esc(loginErr)}</p>`;
   if (acc) $("chg").onclick = () => { loginErr = ""; setAcc(null); };
+  if (typeof drawNotif === "function") try { drawNotif(); } catch(e) {}
 }
 $("whoForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -490,7 +537,7 @@ function render(){
   const mine = myVotes(), nP = myProps(), MP = maxProps();
   const {c, who} = tally();
   const ranked = ranking(c);
-  const phOf = {}; for (const ph of photos) (phOf[ph.activity_id] ||= []).push(ph);
+  const phOf = {}; for (const ph of photos) if (ph.activity_id) (phOf[ph.activity_id] ||= []).push(ph);
   const nPh = Object.fromEntries(Object.entries(phOf).map(([k,l]) => [k, l.length]));
 
   $("stP").textContent = acc ? `${nP}/${MP}` : "–";
@@ -543,7 +590,7 @@ function render(){
       ${reste<=0 ? `<span class="ok">Terminé 🎉</span>` : ""}</div>`;
     const list = (phOf[a.id]||[]).sort((x,y) => Date.parse(x.at) - Date.parse(y.at));
     const gal = !done ? "" : `${list.length ? `<div class="ph">${list.map(ph => `<button type="button" data-ph="${ph.id}" aria-label="Photo de ${esc(ph.author)}"><img src="${esc(thumbUrl(ph.path))}" data-full="${esc(photoUrl(ph.path))}" loading="lazy" alt=""></button>`).join("")}</div>` : ""}
-      ${acc ? `<button class="addPh" type="button" data-addph="${esc(a.id)}" ${uploading?"disabled":""}>${uploading === a.id ? "Envoi en cours…" : "📷 Ajouter des photos"}</button>` : ""}`;
+      ${acc ? `<button class="addPh" type="button" data-addph="a:${esc(a.id)}" ${uploading?"disabled":""}>${uploading === "a:"+a.id ? "Envoi en cours…" : "📷 Ajouter des photos"}</button>` : ""}`;
     html += `<div class="pr ${keep?"in":"out"}${done?" fait":""}"><div class="rank">${i+1}</div>
       <div><b>${esc(a.title)}</b><div class="hint">${esc(a.moment||"Peu importe")}${who[a.id]?" · "+esc(who[a.id].join(", ")):""}</div>${check}${pod}${cnt}${gal}</div>
       <div class="score">${n}<small>voix</small></div></div>`;
@@ -566,6 +613,7 @@ function render(){
        <div class="rk">${order.map((k,j) => { const t = tot[k];
         return `<div><span class="med">${MED[place[j]-1]}</span><span>${esc(NAMES[k])}<span class="sub">${t.med.map((m,i) => `${MED[i]} ${m}`).join("  ")}</span></span><span class="pts">${t.pts}<small>pt${t.pts>1?"s":""}</small></span></div>`; }).join("")}</div>
        <p class="hint" style="margin-top:8px">Sur ${nPod} activité${nPod>1?"s":""} faite${nPod>1?"s":""} · 1<sup>er</sup> = 3 pts, 2<sup>e</sup> = 2 pts, 3<sup>e</sup> = 1 pt.</p>`;
+  renderDefis();
   $("plan").innerHTML = !ok ? "" : ranked.length ? `<div class="pl">${html}</div>` : `<div class="empty">Le programme apparaîtra ici.</div>`;
 }
 
@@ -590,13 +638,17 @@ async function loadVotes(){
   votes = data; loaded.v = true;
 }
 async function loadPhotos(){
-  const { data, error } = await sb.from("b24_photos").select("id,activity_id,path,author,author_key,at");
+  const { data, error } = await sb.from("b24_photos").select("id,activity_id,defi_id,path,author,author_key,at");
   if (!error) photos = data;
+}
+async function loadDefis(){
+  const { data, error } = await sb.from("b24_defis").select("*");
+  if (!error) defis = data;
 }
 async function refresh(which){
   const need = w => !which || which === w;
   try {
-    await Promise.all([need("a") && loadActs(), need("v") && loadVotes(), need("p") && loadPhotos()].filter(Boolean));
+    await Promise.all([need("a") && loadActs(), need("v") && loadVotes(), need("p") && loadPhotos(), need("d") && loadDefis()].filter(Boolean));
     render();
     if (isLive) status("En direct", "live");
   } catch(err) { status("Lecture impossible : " + frErr(err), "err"); }
@@ -681,6 +733,21 @@ document.addEventListener("click", async e => {
   }
   if (eb) openEdit(eb.dataset.edit);
   if (ab && !uploading) { photoFor = ab.dataset.addph; $("photoIn").click(); }
+  const da = e.target.closest("[data-dans]"), df = e.target.closest("[data-dfin]");
+  if ((da || df) && !busy) {
+    const b = da || df, id = Number(b.dataset.id), ok = b.dataset.ok === "1", d = defis.find(x => x.id === id);
+    if (!d) return;
+    if (df && !confirm(ok ? `Défi « ${d.titre} » réussi ? +${d.gain} pts` : `Défi « ${d.titre} » raté ? −${d.perte} pts`)) return;
+    if (da && !ok && !confirm(`Refuser le défi « ${d.titre} » ? Il ne reviendra pas.`)) return;
+    busy = true; b.disabled = true;
+    const { error } = await sb.rpc(da ? "b24_defi_repondre" : "b24_defi_fin", { ...auth(), p_defi: id, p_ok: ok });
+    busy = false;
+    if (lost(error)) return kick();
+    if (error) oops("Impossible", error);
+    else if (da) Object.assign(d, ok ? { etat: "accepte", accepte_at: new Date().toISOString(), accepte_par: acc.name } : { etat: "refuse" });
+    else Object.assign(d, { etat: ok ? "reussi" : "rate", fini_at: new Date().toISOString(), fini_par: acc.name });
+    render(); refresh("d");
+  }
 });
 
 let editId = null;
@@ -717,11 +784,13 @@ async function shrink(file, max, q){
   return await new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error("image illisible")), "image/jpeg", q));
 }
 $("photoIn").addEventListener("change", async () => {
-  const files = [...$("photoIn").files], a = acts.find(x => x.id === photoFor);
+  const files = [...$("photoIn").files], [kind, ...rest] = String(photoFor||"").split(":"), id = rest.join(":");
   $("photoIn").value = "";
-  if (!files.length || !a || !acc || uploading) return;
-  uploading = a.id; render();
-  const { data: ticket, error } = await sb.rpc("b24_ticket_photo", { ...auth(), p_id: a.id });
+  if (!files.length || !id || !acc || uploading) return;
+  const isD = kind === "d";
+  uploading = photoFor; render();
+  const { data: ticket, error } = isD ? await sb.rpc("b24_ticket_defi", { ...auth(), p_defi: Number(id) })
+                                      : await sb.rpc("b24_ticket_photo", { ...auth(), p_id: id });
   if (lost(error)) { uploading = null; return kick(); }
   if (error || !ticket) { uploading = null; render(); return oops("Envoi impossible", error); }
   const st = sb.storage.from("b24-photos");
@@ -734,7 +803,8 @@ $("photoIn").addEventListener("change", async () => {
       const up = await st.upload(name + ".jpg", big, { contentType: "image/jpeg", cacheControl: "31536000" });
       if (up.error) throw up.error;
       await st.upload(name + "_p.jpg", small, { contentType: "image/jpeg", cacheControl: "31536000" });
-      const { error: e2 } = await sb.rpc("b24_ajouter_photo", { ...auth(), p_id: a.id, p_path: name + ".jpg" });
+      const { error: e2 } = isD ? await sb.rpc("b24_photo_defi", { ...auth(), p_defi: Number(id), p_path: name + ".jpg" })
+                                : await sb.rpc("b24_ajouter_photo", { ...auth(), p_id: id, p_path: name + ".jpg" });
       if (e2) throw e2;
       ok++;
     } catch(err) { last = err; }
@@ -749,12 +819,12 @@ $("photoIn").addEventListener("change", async () => {
 let viewList = [], viewI = 0;
 function openView(id){
   const ph = photos.find(x => x.id === id); if (!ph) return;
-  viewList = photos.filter(x => x.activity_id === ph.activity_id).sort((x,y) => Date.parse(x.at) - Date.parse(y.at));
+  viewList = photos.filter(x => phKey(x) === phKey(ph)).sort((x,y) => Date.parse(x.at) - Date.parse(y.at));
   viewI = viewList.indexOf(ph); drawView(); $("viewDlg").showModal();
 }
 function drawView(){
   const ph = viewList[viewI]; if (!ph) return $("viewDlg").close();
-  const a = acts.find(x => x.id === ph.activity_id);
+  const a = ph.defi_id ? { title: "Défi : " + (defis.find(x => x.id === ph.defi_id)?.titre || "") } : acts.find(x => x.id === ph.activity_id);
   $("viewImg").src = photoUrl(ph.path);
   $("viewCap").textContent = `${a ? a.title + " · " : ""}${ph.author}, ${fmtDone(ph.at)} · ${viewI+1}/${viewList.length}`;
   $("viewPrev").disabled = viewI <= 0; $("viewNext").disabled = viewI >= viewList.length - 1;
@@ -835,6 +905,115 @@ $("propForm").addEventListener("submit", async e => {
   else if (android) setTimeout(() => { if (!window.__bip) open("android"); }, 2500);
 }
 
+// --- Défis surprises + points de l'équipe ---
+// +10 pts par activité du programme faite ; défi réussi = +gain, raté (ou chrono dépassé de 10 min) = −perte.
+const MIN = 60e3, REP = 30*MIN, GRACE = 10*MIN, PTS_ACT = 10;
+const phKey = ph => ph.defi_id ? "d:" + ph.defi_id : "a:" + ph.activity_id;
+const two = n => String(n).padStart(2, "0");
+const fmtLeft = ms => { const t = Math.max(0, Math.ceil(ms/1000)), h = Math.floor(t/3600); return `${h ? h + ":" : ""}${two(Math.floor(t/60)%60)}:${two(t%60)}`; };
+function defSt(d, now = Date.now()){
+  const ap = Date.parse(d.appear_at);
+  if (d.etat === "propose") return now < ap + REP ? "nouveau" : "passe";
+  if (d.etat === "accepte") { const dl = Date.parse(d.accepte_at) + d.duree_min*MIN; return now < dl ? "encours" : now < dl + GRACE ? "delai" : "rate_auto"; }
+  return d.etat;                                       // refuse, reussi, rate
+}
+const defPts = d => { const st = defSt(d); return st === "reussi" ? d.gain : (st === "rate" || st === "rate_auto") ? -d.perte : 0; };
+const defSigOf = now => [...defis].sort((a,b) => Date.parse(b.appear_at) - Date.parse(a.appear_at)).map(d => d.id + defSt(d, now)).join() + "|" + photos.length + "|" + (uploading||"") + "|" + (acc?.key||"");
+let defSig = "", defSeen = null;
+function phGallery(list, key){
+  return `${list.length ? `<div class="ph">${list.map(ph => `<button type="button" data-ph="${ph.id}" aria-label="Photo de ${esc(ph.author)}"><img src="${esc(thumbUrl(ph.path))}" loading="lazy" alt=""></button>`).join("")}</div>` : ""}
+    ${acc ? `<button class="addPh" type="button" data-addph="${key}" ${uploading?"disabled":""}>${uploading === key ? "Envoi en cours…" : "📷 Ajouter des photos"}</button>` : ""}`;
+}
+function renderDefis(){
+  const now = Date.now(), list = [...defis].sort((a,b) => Date.parse(b.appear_at) - Date.parse(a.appear_at));
+  defSig = defSigOf(now);
+  // Points de l'équipe
+  const nAct = acts.filter(a => a.done_at).length, ptsD = list.reduce((s,d) => s + defPts(d), 0);
+  const won = list.filter(d => defSt(d, now) === "reussi").length, lostN = list.filter(d => ["rate","rate_auto"].includes(defSt(d, now))).length;
+  $("scT").innerHTML = `${nAct*PTS_ACT + ptsD}<small>pts</small>`;
+  $("scD").innerHTML = `Activités faites : <b>${nAct}</b> × ${PTS_ACT} pts<br>Défis : <b>${won}</b> réussi${won>1?"s":""}, <b>${lostN}</b> raté${lostN>1?"s":""} (${ptsD >= 0 ? "+" : "−"}${Math.abs(ptsD)} pts)`;
+  // Défis en cours
+  const phD = id => photos.filter(p => p.defi_id === id).sort((x,y) => Date.parse(x.at) - Date.parse(y.at));
+  const live = list.filter(d => ["nouveau","encours","delai"].includes(defSt(d, now)));
+  const pts = d => `<div class="dpts"><span>+${d.gain} pts si réussi</span><span>−${d.perte} si raté</span><span>⏱ ${d.duree_min} min</span></div>`;
+  $("defNow").innerHTML = live.length ? live.map(d => {
+    const st = defSt(d, now), ap = Date.parse(d.appear_at), dl = d.accepte_at ? Date.parse(d.accepte_at) + d.duree_min*MIN : 0;
+    const head = st === "nouveau" ? `<div class="dtop"><span>🔥 Nouveau défi</span><span>Réponds dans <b data-until="${ap+REP}">${fmtLeft(ap+REP-now)}</b></span></div>`
+      : `<div class="dtop"><span>💪 Défi accepté${d.accepte_par ? " par " + esc(d.accepte_par) : ""}</span></div>`;
+    const body = `<h2>${esc(d.titre)}</h2><p>${esc(d.detail)}</p>${pts(d)}`;
+    const act = !acc ? `<p style="font-weight:700">Connecte-toi pour répondre.</p>`
+      : st === "nouveau" ? `<div class="dact"><button type="button" data-dans data-id="${d.id}" data-ok="1">On relève le défi !</button><button class="non" type="button" data-dans data-id="${d.id}" data-ok="0">Non merci</button></div>`
+      : `<div class="dact"><button type="button" data-dfin data-id="${d.id}" data-ok="1">✓ Réussi</button><button class="non" type="button" data-dfin data-id="${d.id}" data-ok="0">✗ Raté</button></div>`;
+    const chr = st === "encours" ? `<div class="chr"><small>Il reste</small><span data-until="${dl}">${fmtLeft(dl-now)}</span></div>`
+      : st === "delai" ? `<div class="chr"><small>Temps écoulé ! Réussi ? Dites-le avant</small><span data-until="${dl+GRACE}">${fmtLeft(dl+GRACE-now)}</span></div>` : "";
+    return `<article class="defi" data-st="${st}">${head}${body}${chr}${act}${st !== "nouveau" ? phGallery(phD(d.id), "d:" + d.id) : ""}</article>`;
+  }).join("") : `<p class="tease">😈 Prochain défi : surprise… il peut tomber à tout moment.</p>`;
+  // Défis passés
+  const old = list.filter(d => !live.includes(d));
+  $("defHist").hidden = !old.length;
+  $("defHistT").textContent = `Défis passés (${old.length})`;
+  const RES = { reussi: d => [`✓ Réussi +${d.gain}`, "ok"], rate: d => [`✗ Raté −${d.perte}`, "ko"], rate_auto: d => [`✗ Chrono dépassé −${d.perte}`, "ko"], refuse: () => ["Refusé", "nul"], passe: () => ["Pas répondu", "nul"] };
+  $("defHistL").innerHTML = old.map(d => { const st = defSt(d, now), [t, c] = RES[st](d), done = ["reussi","rate","rate_auto"].includes(st);
+    return `<div class="hrow"><div class="hh"><b>${esc(d.titre)}</b><span class="res ${c}">${t}</span></div><div class="hint">${esc(d.detail)}</div>${done ? phGallery(phD(d.id), "d:" + d.id) : ""}</div>`; }).join("");
+  // Nouveau défi pendant que l'appli est ouverte : petite vibration
+  const fresh = live.filter(d => defSt(d, now) === "nouveau").map(d => d.id);
+  if (defSeen && fresh.some(id => !defSeen.has(id))) { try { navigator.vibrate?.([200,100,200]); } catch(e) {} }
+  if (sb && loaded.a) defSeen = new Set([...(defSeen||[]), ...fresh]);
+}
+setInterval(() => {
+  if (document.hidden) return;
+  const now = Date.now();
+  if (defSigOf(now) !== defSig) return renderDefis();
+  for (const el of document.querySelectorAll("#defNow [data-until]")) el.textContent = fmtLeft(Number(el.dataset.until) - now);
+}, 1000);
+
+// --- Notifications sur le téléphone (Web Push, voir serveur/bayonne.sql et la fonction b24-push) ---
+const VAPID = "BP85ev_V1PAQDfyCdkDXJ3GiqwljBGzyKQ7JvE9l9QWoRc_IbU9PAHVz3Aik4VJ37VCZjqZ8MrUuTEdb3oZq-BQ";
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+function drawNotif(msg){
+  const el = $("notif"); if (!el) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  let saved = null; try { saved = localStorage.getItem("b24-push"); } catch(e) {}
+  el.innerHTML = msg ? esc(msg)
+    : !pushOk() ? (ios && !standalone ? "🔔 Pour recevoir les défis en notification sur iPhone : ajoute l'appli à l'écran d'accueil, puis ouvre-la depuis là." : "🔔 Notifications pas disponibles sur ce navigateur : gardez l'appli ouverte.")
+    : Notification.permission === "denied" ? "🔕 Notifications bloquées : autorise-les pour cette appli dans les réglages du téléphone."
+    : Notification.permission === "granted" && saved ? "🔔 Notifications des défis activées sur ce téléphone."
+    : !acc ? "🔔 Connecte-toi pour activer les notifications des défis."
+    : `<button type="button" id="notifBtn">🔔 Activer les notifications des défis</button>`;
+  const b = $("notifBtn"); if (b) b.onclick = subscribePush;
+}
+async function subscribePush(){
+  if (!acc || !sb || !pushOk()) return;
+  try {
+    drawNotif("Activation…");
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    if (await Notification.requestPermission() !== "granted") return drawNotif();
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) });
+    const { error } = await sb.rpc("b24_push_abonner", { ...auth(), p_sub: sub.toJSON() });
+    if (lost(error)) return kick();
+    if (error) throw error;
+    try { localStorage.setItem("b24-push", sub.endpoint); } catch(e) {}
+    drawNotif("🔔 C'est activé ! Une notification de test arrive dans quelques secondes.");
+  } catch(err) { drawNotif("Activation impossible : " + frErr(err)); }
+}
+async function pushInit(){
+  drawNotif();
+  if (!pushOk()) return;
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    if (Notification.permission !== "granted" || !acc) return;
+    const sub = await reg.pushManager.getSubscription();
+    let saved = null; try { saved = localStorage.getItem("b24-push"); } catch(e) {}
+    if (sub && saved !== sub.endpoint) {      // abonnement à (re)donner à la base
+      const { error } = await sb.rpc("b24_push_abonner", { ...auth(), p_sub: sub.toJSON() });
+      if (!error) try { localStorage.setItem("b24-push", sub.endpoint); } catch(e) {}
+    }
+    drawNotif();
+  } catch(e) {}
+}
+
 // --- Chrono des 24 h : de dimanche 20/12/2026 à 12 h pile à lundi 21/12 à 12 h (heure de Paris) ---
 {
   const T0 = Date.parse("2026-12-20T12:00:00+01:00"), T1 = T0 + 24*3600e3;
@@ -863,6 +1042,7 @@ drawWho(); render();
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_activites" }, () => refresh("a"))
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_votes" }, () => refresh("v"))
     .on("postgres_changes", { event: "*", schema: "public", table: "b24_photos" }, () => refresh("p"))
+    .on("postgres_changes", { event: "*", schema: "public", table: "b24_defis" }, () => refresh("d"))
     .subscribe(st => {
       isLive = st === "SUBSCRIBED";
       if (isLive) { status("En direct", "live"); refresh(); }
@@ -870,6 +1050,8 @@ drawWho(); render();
     });
   // Filet de sécurité (téléphone en veille, réseau coupé) : on recharge de temps en temps.
   setInterval(() => { if (!document.hidden && !isLive) refresh(); }, 15000);
+  setInterval(() => { if (!document.hidden) refresh("d"); }, 30000);   // les défis apparaissent à leur heure
+  pushInit();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); checkAcc(); } });
   setInterval(() => { if (!document.hidden) checkAcc(); }, 60000);
 })();

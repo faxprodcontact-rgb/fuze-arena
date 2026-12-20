@@ -332,3 +332,130 @@ create policy b24_photos_voir on storage.objects for select to anon, authenticat
 do $$ begin
   begin alter publication supabase_realtime add table b24_photos; exception when duplicate_object then null; end;
 end $$;
+-- =====================================================================
+-- Défis surprises + points d'équipe + notifications (20/12/2026)
+-- =====================================================================
+-- Défis : programmés à l'avance (appear_at), invisibles depuis la page avant leur heure.
+-- On a 30 min pour accepter ; une fois accepté, duree_min pour le réussir (+gain) sinon -perte.
+create table if not exists b24_defis (
+  id          int primary key,
+  titre       text not null,
+  detail      text not null default '',
+  duree_min   int  not null check (duree_min between 5 and 240),
+  gain        int  not null check (gain between 0 and 500),
+  perte       int  not null check (perte between 0 and 500),
+  appear_at   timestamptz not null,
+  notified_at timestamptz,
+  etat        text not null default 'propose' check (etat in ('propose','accepte','reussi','rate','refuse')),
+  accepte_at  timestamptz,
+  accepte_par text,
+  fini_at     timestamptz,
+  fini_par    text
+);
+alter table b24_defis enable row level security;
+drop policy if exists b24_defi_lire on b24_defis;
+create policy b24_defi_lire on b24_defis for select to anon, authenticated using (appear_at <= now());
+
+create or replace function b24_defi_repondre(p_key text, p_pass text, p_session text, p_defi int, p_ok boolean)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  update b24_defis set etat = case when p_ok then 'accepte' else 'refuse' end,
+    accepte_at = case when p_ok then now() end, accepte_par = c.name
+  where id = p_defi and etat = 'propose' and now() between appear_at and appear_at + interval '30 minutes';
+  if not found then raise exception 'Trop tard : ce défi n''est plus disponible'; end if;
+end $$;
+
+-- Fin d'un défi accepté : réussi ou raté. On peut corriger jusqu'à 10 min après la fin du chrono.
+create or replace function b24_defi_fin(p_key text, p_pass text, p_session text, p_defi int, p_ok boolean)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  update b24_defis set etat = case when p_ok then 'reussi' else 'rate' end, fini_at = now(), fini_par = c.name
+  where id = p_defi and etat in ('accepte','reussi','rate')
+    and (now() <= accepte_at + make_interval(mins => duree_min + 10) or (not p_ok and etat = 'accepte'));
+  if not found then raise exception 'Trop tard : le chrono de ce défi est fini'; end if;
+end $$;
+
+-- Photos des défis (même stockage que les activités)
+alter table b24_photos add column if not exists defi_id int references b24_defis(id) on delete cascade;
+alter table b24_photos alter column activity_id drop not null;
+do $$ begin
+  alter table b24_photos add constraint b24_photo_cible check (activity_id is not null or defi_id is not null);
+exception when duplicate_object then null; end $$;
+
+create or replace function b24_ticket_defi(p_key text, p_pass text, p_session text, p_defi int)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass); t text := encode(gen_random_bytes(12), 'hex');
+begin
+  perform b24_session_ok(p_session);
+  if not exists (select 1 from b24_defis where id = p_defi and etat in ('accepte','reussi','rate')) then
+    raise exception 'Accepte d''abord le défi pour ajouter des photos';
+  end if;
+  insert into b24_tickets (ticket, author_key, expires) values (t, c.key, now() + interval '30 minutes');
+  return t;
+end $$;
+
+create or replace function b24_photo_defi(p_key text, p_pass text, p_session text, p_defi int, p_path text)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  if not exists (select 1 from b24_tickets where ticket = split_part(p_path, '/', 1) and author_key = c.key) then
+    raise exception 'Photo refusée';
+  end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'b24-photos' and name = p_path) then
+    raise exception 'Photo introuvable';
+  end if;
+  if (select count(*) from b24_photos where defi_id = p_defi) >= 100 then
+    raise exception 'Maximum 100 photos par défi';
+  end if;
+  insert into b24_photos (defi_id, path, author, author_key) values (p_defi, p_path, c.name, c.key)
+  on conflict (path) do nothing;
+end $$;
+
+-- Notifications sur les téléphones (Web Push). Abonnements illisibles depuis la page.
+create table if not exists b24_push (
+  endpoint text primary key,
+  sub      jsonb not null,
+  compte   text not null,
+  at       timestamptz not null default now()
+);
+alter table b24_push enable row level security;
+alter table b24_reglages add column if not exists vapid_public text;
+alter table b24_reglages add column if not exists vapid_prive text;
+
+create or replace function b24_push_abonner(p_key text, p_pass text, p_session text, p_sub jsonb)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare c b24_comptes := b24_compte(p_key, p_pass);
+begin
+  perform b24_session_ok(p_session);
+  if coalesce(p_sub->>'endpoint', '') not like 'https://%' then raise exception 'Abonnement invalide'; end if;
+  insert into b24_push (endpoint, sub, compte) values (p_sub->>'endpoint', p_sub, c.key)
+  on conflict (endpoint) do update set sub = excluded.sub, compte = excluded.compte, at = now();
+  -- notification de bienvenue, pour vérifier que ça marche
+  perform net.http_post(url := 'https://wikrrdtmxckgyfgyvvhr.supabase.co/functions/v1/b24-push',
+    body := jsonb_build_object('test', p_sub->>'endpoint'), headers := '{"Content-Type":"application/json"}'::jsonb);
+end $$;
+
+grant execute on function b24_defi_repondre(text,text,text,int,boolean), b24_defi_fin(text,text,text,int,boolean),
+  b24_ticket_defi(text,text,text,int), b24_photo_defi(text,text,text,int,text),
+  b24_push_abonner(text,text,text,jsonb) to anon, authenticated;
+
+-- Chaque minute : s'il y a un défi qui vient d'apparaître, on prévient les téléphones.
+select cron.unschedule('b24-defis') where exists (select 1 from cron.job where jobname = 'b24-defis');
+select cron.schedule('b24-defis', '* * * * *', $cron$
+  select net.http_post(url := 'https://wikrrdtmxckgyfgyvvhr.supabase.co/functions/v1/b24-push',
+    body := '{}'::jsonb, headers := '{"Content-Type":"application/json"}'::jsonb)
+  where exists (select 1 from public.b24_defis where appear_at <= now() and notified_at is null)
+$cron$);
+
+do $$ begin
+  begin alter publication supabase_realtime add table b24_defis; exception when duplicate_object then null; end;
+end $$;
+-- La liste des défis (titre, détail, heure d'apparition…) est insérée directement dans b24_defis,
+-- pas dans le dépôt, pour garder la surprise. Les clés des notifications (vapid_public / vapid_prive)
+-- sont dans b24_reglages, illisibles depuis la page. La fonction qui envoie les notifications est
+-- dans serveur/b24-push/index.ts (fonction Supabase « b24-push », sans vérification de jeton).

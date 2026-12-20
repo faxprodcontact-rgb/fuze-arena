@@ -34,6 +34,10 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   La page lit tout, mais n'écrit que par les fonctions `b24_*` ci-dessus et `b24_login/ajouter_idee/effacer_idee/donner_voix/cocher`
   (cocher = marquer une idée du programme comme faite, avec l'heure et un classement de 1 à 3 gars ;
   la page en tire un classement général : 1er 3 pts, 2e 2 pts, 3e 1 pt).
+  Points de l'équipe (calculés par la page) : +10 par activité faite, défis réussis +gain / ratés −perte.
+  Défis surprises : table `b24_defis` (liste mise directement dans la base, pas dans le dépôt ; invisible avant
+  `appear_at`), 30 min pour accepter, puis `duree_min` ; notifications Web Push (`bayonne/sw.js`, table `b24_push`,
+  fonction Supabase `b24-push` = `serveur/b24-push/index.ts`, appelée chaque minute par le cron `b24-defis`).
   Déconnecter tout le monde : changer `b24_reglages.session` (commande en tête de `serveur/bayonne.sql`).
   Mise à jour des téléphones : à chaque changement de `bayonne/index.html`, changer `BUILD` (en haut de la
   page) ET `bayonne/version.json` ; la page se recharge seule si les deux diffèrent.
