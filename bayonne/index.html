@@ -15,7 +15,7 @@
 // Mise à jour automatique : GitHub laisse les téléphones garder la page 10 min en mémoire.
 // On compare avec version.json (jamais gardé) et on recharge la nouvelle page si besoin.
 // À chaque changement de la page : changer BUILD ici ET dans version.json.
-const BUILD = "2026-12-20.1";
+const BUILD = "2026-12-20.2";
 async function checkBuild(){
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -171,7 +171,7 @@ dialog.pod h2{font-size:26px;margin:0 0 4px;overflow-wrap:anywhere}
 .podActs{display:flex;gap:8px;margin-top:14px}
 .podActs .cta{flex:1}
 .linkBtn{background:none;border:0;padding:6px 0;color:var(--mute);font-weight:600;text-decoration:underline}
-.undo{width:100%;margin-top:10px;height:44px;border-radius:14px;border:0;background:var(--bg);color:var(--red);font-weight:700}
+.undo{width:100%;margin-top:10px;min-height:48px;border-radius:14px;border:2px solid var(--red);background:transparent;color:var(--red);font-weight:800;font-size:15px}
 /* Compteur */
 .cnt{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .cnt .n{font-family:Anton,Impact,sans-serif;font-size:28px;line-height:1;margin-inline-end:4px}
@@ -327,11 +327,11 @@ dialog.view::backdrop{background:#000}
   <p class="hint">Qui a été le plus impactant ? Touche les gars dans l'ordre, du 1<sup>er</sup> au 3<sup>e</sup>. Si l'un d'eux n'a rien fait, ne le touche pas : 1 ou 2 gars suffisent.</p>
   <div class="pick" id="podPick"></div>
   <button class="linkBtn" type="button" id="podReset">Recommencer</button>
+  <button class="undo" type="button" id="podUndo" hidden>✕ Pas encore fait : décocher l'activité</button>
   <div class="podActs">
     <button class="btn ghost" type="button" id="podCancel">Annuler</button>
     <button class="cta" type="button" id="podOk" disabled>Valider</button>
   </div>
-  <button class="undo" type="button" id="podUndo" hidden>Décocher l'activité (efface l'heure et le classement)</button>
 </dialog>
 
 <dialog class="pod" id="editDlg" aria-labelledby="editH">
