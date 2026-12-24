@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f2c40">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
-<link rel="preload" as="image" href="train.jpg"><link rel="preload" as="image" href="parc.jpg">
+<link rel="preload" as="image" href="parc.jpg">
 <style>
 @font-face{font-family:Titre;src:url(titre.woff2) format('woff2');font-display:block}
 @font-face{font-family:Texte;src:url(texte.woff2) format('woff2');font-weight:300 900;font-display:swap}
@@ -49,11 +49,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .e2 #lueur{opacity:1;transform:none}
 
 /* le train */
-#s1{padding-left:0;padding-right:0}
-#s1 .txt{padding:0 24px;min-height:27vh;display:flex;flex-direction:column;justify-content:flex-end}
-#vue{position:relative;width:min(100vw,62vh);aspect-ratio:3/4;max-height:56vh;margin-top:3vh;overflow:hidden;border-block:6px solid var(--or)}
-@media(min-width:640px){#vue{border:6px solid var(--or);border-radius:18px}}
-#train{position:absolute;top:0;left:0;height:100%;width:400%;background:url(train.jpg) center/100% 100%;transition:transform 1.5s cubic-bezier(.45,0,.2,1)}
+#train{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#s1 h2,#s1 p{text-shadow:0 2px 12px #0f2c40}
 
 /* la destination */
 .photo{padding-top:calc(env(safe-area-inset-top) + 6vh)}
@@ -109,8 +106,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </section>
 
   <section class="scene" id="s1" aria-live="polite">
-    <div class="txt"><h2 id="t1"></h2><p id="p1" style="margin-inline:auto"></p></div>
-    <div id="vue"><div id="train"></div></div>
+    <canvas id="train" aria-hidden="true"></canvas>
+    <h2 id="t1"></h2><p id="p1"></p>
   </section>
 
   <section class="scene photo" id="s2" aria-live="polite"><h2 id="t2"></h2><p id="p2"></p></section>
@@ -129,11 +126,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
   <button id="suite">Dénouer le ruban</button>
 </main>
+<script src="train.js?v=2"></script>
 <script>
 const $=i=>document.getElementById(i), jeu=$('jeu');
 const montre=n=>document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s'+n));
 const mot=(t,p,a,b)=>{$(t).textContent=a;$(p).textContent=b};
-const wagon=(n,a,b)=>()=>{montre(1);$('train').style.transform=`translateX(${-25*n}%)`;mot('t1','p1',a,b);tinte()};
+const wagon=(n,a,b)=>()=>{montre(1);mot('t1','p1',a,b);if(n===1)tchou();const d=Train.wagon(n);setTimeout(tinte,d*.75);return d};
 const PROG=/*PROG*/[
  ['🎢','Plus de 100 attractions','Des montagnes russes pour les plus courageux, des balades tranquilles pour les autres.'],
  ['🌍','Le tour de l’Europe à pied','Italie, Grèce, Suisse, Islande… Chaque quartier a ses maisons, ses décors et ses spécialités.'],
@@ -149,19 +147,19 @@ const ETAPES=[
  [()=>{montre(0);$('s0').className='scene on attend';mot('t0','p0','Joyeux Noël Valérie','Il reste un cadeau sous le sapin, et il est pour toi.')},'Dénouer le ruban'],
  [()=>{$('s0').className='scene on e1';mot('t0','p0','Et voilà pour le ruban','Tu as une idée de ce que c’est ?');musique();tinte()},'Soulever le couvercle'],
  [()=>{$('s0').className='scene on e1 e2';mot('t0','p0','Quelque chose arrive…','On entend un petit train. Il y a du monde à bord !');fete()},'Voir qui est là'],
- [wagon(0,'Pauline et Laurent','sont dans le premier wagon.'),'Et derrière ?'],
- [wagon(1,'Simon et Romane','ont pris le deuxième.'),'Et ensuite ?'],
- [wagon(2,'Marine et Benji','sont dans le troisième.'),'Et le dernier wagon ?'],
- [wagon(3,'Une place est libre','Valérie, c’est la tienne. Monte, on t’emmène quelque part.'),'Monter dans le train'],
- [()=>{montre(2);mot('t2','p2','On arrive…','Des lumières, des manèges, des petites maisons de toute l’Europe. Tu devines ?');tinte()},'Où est-ce qu’on va ?'],
+ [wagon(1,'Qui voilà ?','Ils ont pris le premier wagon.'),'Et derrière ?'],
+ [wagon(2,'Et juste derrière…','Eux aussi sont du voyage.'),'Et ensuite ?'],
+ [wagon(3,'Et encore derrière…','Tout le monde est là. Ou presque !'),'Et le dernier wagon ?'],
+ [wagon(4,'Une place est libre','C’est la tienne. Monte, on t’emmène quelque part.'),'Monter dans le train'],
+ [()=>{const d=Train.part();tchou();mot('t1','p1','C’est parti !','');mot('t2','p2','On arrive…','Des lumières, des manèges, des petites maisons de toute l’Europe. Tu devines ?');setTimeout(()=>{montre(2);setTimeout(()=>Train.stop(),800)},d);return d+900},'Où est-ce qu’on va ?'],
  [()=>{montre(2);mot('t2','p2','On t’emmène à Europa-Park !','Toute une journée, tous les sept.');fete()},'Voir mon cadeau'],
  [()=>{montre(3);fete()},'Qu’est-ce qui m’attend ?'],
  ...PROG.map((_,i)=>[prog(i),i<PROG.length-1?'La suite':'Terminer']),
  [()=>{montre(5);fete()},null]
 ];
 let n=0,bloque=0;
-function va(k){n=k;const[f,b]=ETAPES[k];f();const s=$('suite');s.classList.add('cache');s.disabled=true;bloque=1;
-  setTimeout(()=>{bloque=0;if(b){s.textContent=b;s.disabled=false;s.classList.remove('cache')}},k?900:0)}
+function va(k){n=k;const[f,b]=ETAPES[k],d=f()||0;const s=$('suite');s.classList.add('cache');s.disabled=true;bloque=1;
+  setTimeout(()=>{bloque=0;if(b){s.textContent=b;s.disabled=false;s.classList.remove('cache')}},k?Math.max(900,d):0)}
 jeu.addEventListener('click',e=>{if(e.target.closest('#son,a,#revoir')||bloque||n>=ETAPES.length-1)return;va(n+1)});
 $('revoir').onclick=()=>va(0);
 
@@ -189,6 +187,7 @@ const A=[[67,.5],[72,.75],[72,.25],[72,1],[74,.5],[76,.75],[76,.25],[76,1.5],[76
  B=[[79,.5],[79,.5],[76,.5],[81,1.5],[79,.5],[79,.5],[77,.5],[77,1.5],[77,.5],[77,.5],[74,.5],[79,1.5],[77,.5],[77,.5],[76,.5],[76,1.5]];
 function musique(){pret();if(joue)return;joue=true;const tour=()=>{let t=ac.currentTime+.3;const t0=t;for(const[m,d]of[...A,[0,.5],...A,[0,.5],...B,...A]){if(m)note(hz(m+12),t,1.8,.07);t+=d*.62}setTimeout(tour,(t-t0+2)*1000)};tour()}
 function tinte(gros){try{pret();const t=ac.currentTime;(gros?[84,88,91,96,100]:[88,91]).forEach((m,i)=>note(hz(m),t+i*.09,1.1,.09))}catch(e){}}
+function tchou(){try{pret();const t=ac.currentTime;[[0,.35],[.45,.9]].forEach(([a,d])=>[466,587,698].forEach(f=>note(f,t+a,d,.06)))}catch(e){}}
 $('son').onclick=()=>{muet=!muet;pret();vol.gain.value=muet?0:.6;$('son').textContent=muet?'🔕':'🔔';$('son').setAttribute('aria-label',muet?'Remettre la musique':'Couper la musique')};
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 </script>

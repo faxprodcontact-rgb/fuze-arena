@@ -44,6 +44,7 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
 
 - `noel/` : cadeau de Noël 2026 à ouvrir clic par clic (bon pour une journée à Europa-Park). Une seule page, sans base de données ;
   textes et étapes dans `ETAPES` et `PROG` de `noel/index.html`, image du bon à garder : `noel/bon.jpg`.
+  Train animé (canvas) dans `noel/train.js` : prénoms et position des têtes dans `NOMS` ; changer `?v=` de `train.js` dans la page à chaque modification.
 
 ## Publier une mise à jour
 
