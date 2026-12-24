@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f2c40">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
-<link rel="preload" as="image" href="parc.jpg?v=3">
+<link rel="preload" as="image" href="img/salon.webp?v=4"><link rel="preload" as="font" type="font/woff2" crossorigin href="titre.woff2">
 <style>
 @font-face{font-family:Titre;src:url(titre.woff2) format('woff2');font-display:block}
 @font-face{font-family:Texte;src:url(texte.woff2) format('woff2');font-weight:300 900;font-display:swap}
@@ -17,7 +17,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--nuit)}
 body{font:500 19px/1.45 Texte,system-ui,sans-serif;color:var(--neige);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #jeu{position:fixed;inset:0;overflow:hidden;cursor:pointer;background:radial-gradient(120% 60% at 50% 78%,var(--nuit2),var(--nuit) 70%)}
-.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;text-align:center;
+.scene{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;text-align:center;
   padding:calc(env(safe-area-inset-top) + 7vh) 24px calc(env(safe-area-inset-bottom) + 92px)}
 .scene.on{opacity:1;visibility:visible}
 h1,h2,.nom{font-family:Titre,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
@@ -31,57 +31,52 @@ p{margin:12px auto 0;max-width:32ch;text-wrap:balance}
   box-shadow:0 5px 0 #c98a1c;transition:opacity .3s}
 #suite:active{transform:translate(-50%,4px);box-shadow:0 1px 0 #c98a1c}
 #suite.cache{opacity:0;pointer-events:none}
+#suite{background:linear-gradient(#ffe39c,#ffc657 45%,#f2ab35);box-shadow:0 5px 0 #b97815,0 10px 34px #ffb84766,inset 0 2px 0 #fff6d8;overflow:hidden}
+#suite::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#ffffffb0 50%,#fff0 60%) 130% 0/280% 100%;animation:brille 3.4s ease-in-out infinite}
+@keyframes brille{0%,45%{background-position:130% 0}85%,100%{background-position:-50% 0}}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #son{position:absolute;z-index:9;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:46px;height:46px;border:0;border-radius:50%;background:#0a2030aa;color:#fff;font-size:20px;cursor:pointer}
 
-/* le cadeau */
-#s0{justify-content:space-between}
-#cadeau{width:min(76vw,43vh,380px);overflow:visible;margin-bottom:3vh;filter:drop-shadow(0 22px 14px #06182488)}
-#cadeau g{transform-box:fill-box;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .7s}
-#noeud,#couv{transform-origin:50% 100%}
-#lueur{opacity:0;transform-origin:50% 100%;transform:scaleY(.1)}
-.attend #cadeau{animation:gigote 2.6s ease-in-out infinite}
-@keyframes gigote{0%,70%,100%{transform:none}76%{transform:rotate(-3deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-2deg)}94%{transform:rotate(1.5deg)}}
-.e1 #noeud{transform:translateY(130px) rotate(28deg) scale(.9);opacity:0}
-.e1 #ruban,.e1 #ruban2{opacity:0}
-.e1 #etiq{transform:translate(20px,150px) rotate(30deg);opacity:0}
-.e2 #couv{transform:translate(90px,-190px) rotate(38deg);opacity:0}
-.e2 #lueur{opacity:1;transform:none}
+/* les décors animés */
+#monde,#train{position:absolute;inset:0;width:100%;height:100%}
+#train{z-index:-1}
+#voile{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#fff,#fff4d6 45%,#dfe8fb)}
+#voile.go{animation:voile 1.3s ease-in-out}
+@keyframes voile{0%,100%{opacity:0}40%,55%{opacity:1}}
+#attente{position:absolute;inset:0;z-index:20;background:var(--nuit);display:grid;place-items:center;transition:opacity .9s,visibility .9s;font:400 24px Titre,serif;color:var(--or)}
+#attente.fini{opacity:0;visibility:hidden}
+.scene h1,.scene h2,.scene p{text-shadow:0 2px 3px #071529b0,0 3px 22px #071529d0,0 0 50px #071529a0}
+h1 span,h2 span{display:inline-block;animation:mot .75s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*.085s + .1s)}
+@keyframes mot{from{opacity:0;transform:translateY(.7em) rotate(6deg) scale(.7)}}
+.scene.on p.la{animation:para .8s ease-out both;animation-delay:.45s}
+@keyframes para{from{opacity:0;transform:translateY(12px)}}
 
-/* le train */
-#train{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#s1 h2,#s1 p{text-shadow:0 2px 12px #0f2c40}
+/* le bon : un ticket doré en relief */
+#s3{z-index:6;justify-content:center;padding-top:20px;perspective:1100px}
+#bon{position:relative;width:min(100%,400px);transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(-1.2deg);color:#4a1420}
+.on #bon{animation:sort 1.7s cubic-bezier(.16,1,.3,1) both}
+@keyframes sort{from{transform:translateY(46vh) scale(.12) rotateY(-540deg) rotate(20deg)}}
+#bon .face{position:relative;padding:13px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#8a5a18,#ffe7a6 18%,#d89c36 36%,#fff3cc 50%,#c98a2b 66%,#ffe19a 84%,#8f5d1a);box-shadow:0 26px 60px #020916cc,0 3px 0 #7b4e14;
+  -webkit-mask:radial-gradient(circle 13px at 0 47.5%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 47.5%,#0000 97%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 47.5%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 47.5%,#0000 97%,#000) 100% 0/51% 100% no-repeat}
+#bon .img{height:min(29vh,270px);border-radius:10px 10px 0 0;background:url(parc.jpg?v=3) 50% 74%/cover;box-shadow:inset 0 0 0 2px #8a5a1888,inset 0 -34px 40px -20px #2a0b1877}
+#bon .corps{padding:18px 18px 19px;border-radius:0 0 10px 10px;background:radial-gradient(130% 90% at 50% 0,#fffaeb,#f6e8c6 75%,#ecd6a2);border-top:3px dashed #c98a2b;text-shadow:none}
+#bon .corps *{text-shadow:none}
+#bon .pour{font:400 21px/1.1 Titre,serif;color:var(--rouge)}
+#bon h2{font-size:clamp(23px,6.4vw,30px);line-height:1.14;margin-top:7px;color:#7a1026}
+#bon p{margin:10px auto 0;font-size:16.5px;max-width:none;line-height:1.36}
+#bon .reflet{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(112deg,#fff0 34%,#fffffff2 47%,#fff 50%,#ffe9b0f2 53%,#fff0 66%);background-size:260% 100%;background-position:var(--rf,120%) 0}
+.on #bon .reflet{animation:reflet 4.2s ease-in-out 1.3s infinite}
+@keyframes reflet{0%{background-position:120% 0}55%,100%{background-position:-60% 0}}
 
-/* la destination */
-.photo{padding-top:calc(env(safe-area-inset-top) + 6vh)}
-.photo::before{content:"";position:absolute;inset:0;background:url(parc.jpg?v=3) 50% 100%/cover;z-index:-1}
-.photo::after{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(#0f2c40e6 25%,#0f2c4000);z-index:-1}
-@media(max-aspect-ratio:2/3){.photo::before{inset:auto 0 0 0;height:150vw;background-size:100% 100%;-webkit-mask-image:linear-gradient(#0000,#000 16%);mask-image:linear-gradient(#0000,#000 16%)}.photo::after{bottom:70%}}
-@media(min-aspect-ratio:3/4){.photo::before{background-size:auto 100%;background-repeat:no-repeat;background-color:var(--nuit);left:50%;right:auto;width:66.7vh;transform:translateX(-50%)}}
-#s2.on::before{animation:zoom 5s ease-out both}
-@keyframes zoom{from{filter:brightness(.15) blur(6px)}to{filter:none}}
-
-/* le bon */
-#s3{z-index:6;justify-content:center;padding-top:20px}
-#bon{width:min(100%,440px);background:var(--neige);color:var(--encre);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px #04121caa;transform:rotate(-1.5deg)}
-.on #bon{animation:sort .9s cubic-bezier(.2,1.3,.4,1) both}
-@keyframes sort{from{transform:translateY(70vh) rotate(8deg)}}
-#bon .img{height:31vh;background:url(parc.jpg?v=3) 50% 72%/cover}
-#bon .corps{padding:20px 22px 22px;border-top:4px dashed var(--rouge)}
-#bon .pour{font-weight:700;color:var(--rouge)}
-#bon h2{font-size:clamp(23px,6.6vw,31px);line-height:1.16;margin-top:6px}
-#bon p{margin:12px auto 0;font-size:17px;max-width:none}
-
-/* le programme */
-#s4{justify-content:center}
-#s4 .pic{font-size:88px;line-height:1.1;margin-bottom:14px}
-#s4.on .pic,#s4 h2,#s4 p{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-#points{display:flex;gap:9px;margin-top:28px}
-#points i{width:11px;height:11px;border-radius:50%;background:#ffffff3d}#points i.f{background:var(--or)}
+/* le programme, sous la boule à neige */
+#s4{justify-content:flex-start;padding-top:var(--sous-globe,50vh)}
+#points{display:flex;gap:9px;margin-top:18px}
+#points i{width:10px;height:10px;border-radius:50%;background:#ffffff3d;transition:.4s}#points i.f{background:var(--or);box-shadow:0 0 12px var(--or)}
+@media(max-height:720px){#s4 h2{font-size:29px}#s4 p{font-size:17px;margin-top:8px;line-height:1.36}#points{margin-top:12px}}
+@media(max-height:620px){.scene{padding-top:calc(env(safe-area-inset-top) + 4vh)}#s1 h2{font-size:23px}#s1 p{font-size:16.5px;margin-top:5px}#s4 h2{font-size:27px}#s4 p{font-size:16.5px;margin-top:7px;line-height:1.35}#points{margin-top:10px}#bon .img{height:23vh}#bon .corps{padding:11px 14px 12px}#bon h2{font-size:21px}#bon p{font-size:15px;margin-top:6px}}
 
 /* la fin */
-#s5 .liens{margin-top:22px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#s5{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}#s5 .liens{margin-top:auto;display:flex;flex-direction:column;gap:12px;align-items:center}
 #s5 a,#s5 button{font:700 18px Texte,sans-serif;color:var(--encre);background:var(--or);border:0;border-radius:99px;padding:15px 26px;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 #c98a1c}
 #s5 button{background:var(--neige);box-shadow:0 5px 0 #8fa0bd}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
@@ -89,21 +84,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </head>
 <body>
 <main id="jeu">
+  <canvas id="monde" role="img" aria-label="Un salon de Noël avec un paquet cadeau rouge et doré"></canvas>
   <canvas id="neige" aria-hidden="true"></canvas>
   <button id="son" aria-label="Couper la musique">🔔</button>
 
   <section class="scene on attend" id="s0" aria-live="polite">
-    <div><h1 id="t0">Joyeux Noël Valérie</h1><p id="p0">Il reste un cadeau sous le sapin, et il est pour toi.</p></div>
-    <svg id="cadeau" viewBox="0 0 300 300" role="img" aria-label="Un paquet cadeau rouge avec un ruban doré">
-      <g id="lueur"><path d="M45 130 L-20 -150 H320 L255 130Z" fill="url(#g)"/></g>
-      <defs><linearGradient id="g" x1="0" x2="0" y1="1" y2="0"><stop stop-color="#ffe29a"/><stop offset="1" stop-color="#ffc657" stop-opacity="0"/></linearGradient></defs>
-      <rect x="35" y="115" width="230" height="180" rx="8" fill="#c4213d"/><path d="M35 115h230v26H35z" fill="#951630"/>
-      <g fill="#edf3f9"><circle cx="70" cy="180" r="6"/><circle cx="100" cy="235" r="6"/><circle cx="62" cy="265" r="6"/><circle cx="205" cy="170" r="6"/><circle cx="235" cy="215" r="6"/><circle cx="200" cy="262" r="6"/></g>
-      <g id="ruban"><rect x="132" y="115" width="36" height="180" fill="#ffc657"/></g>
-      <g id="couv"><rect x="22" y="78" width="256" height="46" rx="8" fill="#d8304d"/><g id="ruban2"><rect x="132" y="78" width="36" height="46" fill="#ffd57f"/></g></g>
-      <g id="noeud"><path d="M150 80C120 10 55 5 58 45c2 28 60 34 92 35z" fill="#ffc657"/><path d="M150 80c30-70 95-75 92-35-2 28-60 34-92 35z" fill="#ffc657"/><path d="M150 80C128 40 88 28 84 46c-2 16 40 28 66 34zM150 80c22-40 62-52 66-34 2 16-40 28-66 34z" fill="#d6962a"/><rect x="134" y="60" width="32" height="28" rx="9" fill="#ffd57f"/></g>
-      <g id="etiq"><path d="M176 130l14 14" stroke="#ffd57f" stroke-width="3"/><g transform="rotate(8 230 165)"><rect x="180" y="142" width="104" height="42" rx="6" fill="#edf3f9"/><text x="232" y="170" text-anchor="middle" font-family="Titre,serif" font-size="20" fill="#17303f">Valérie</text></g></g>
-    </svg>
+    <div><h1 id="t0"></h1><p id="p0"></p></div>
   </section>
 
   <section class="scene" id="s1" aria-live="polite">
@@ -114,67 +100,71 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <section class="scene photo" id="s2" aria-live="polite"><h2 id="t2"></h2><p id="p2"></p></section>
 
   <section class="scene" id="s3" aria-live="polite">
-    <div id="bon"><div class="img"></div><div class="corps"><div class="pour">Pour Valérie</div>
+    <div id="bon"><div class="face"><div class="img"></div><div class="corps"><div class="pour">Pour Valérie</div>
       <h2>Bon pour une journée tous ensemble à Europa-Park</h2>
       <p>pour partager des moments précieux ensemble</p>
-      <p><b>Pauline et Laurent, Simon et Romane, Marine, Benji et Raphaël</b></p></div></div>
+      <p><b>Pauline et Laurent, Simon et Romane, Marine, Benji et Raphaël</b></p></div><div class="reflet"></div></div></div>
   </section>
 
-  <section class="scene" id="s4" aria-live="polite"><div class="pic" id="pic"></div><h2 id="t4"></h2><p id="p4"></p><div id="points" aria-hidden="true"></div></section>
+  <section class="scene" id="s4" aria-live="polite"><h2 id="t4"></h2><p id="p4"></p><div id="points" aria-hidden="true"></div></section>
 
-  <section class="scene photo" id="s5" aria-live="polite"><h2>Joyeux Noël, on t’aime !</h2><p>Il ne reste plus qu’à choisir la date, tous ensemble.</p>
-    <div class="liens"><a href="bon.jpg?v=3" download="bon-europa-park-valerie.jpg">Garder mon bon en image</a><button id="revoir">Revoir depuis le début</button></div></section>
+  <section class="scene photo" id="s5" aria-live="polite"><h2 id="t5"></h2><p id="p5"></p>
+    <div class="liens"><a href="bon.jpg?v=4" download="bon-europa-park-valerie.jpg">Garder mon bon en image</a><button id="revoir">Revoir depuis le début</button></div></section>
 
+  <div id="voile" aria-hidden="true"></div>
   <button id="suite">Dénouer le ruban</button>
+  <div id="attente">Le Père Noël arrive…</div>
 </main>
-<script src="train.js?v=3"></script>
+<script src="lumieres.js?v=4"></script><script src="outils.js?v=4"></script><script src="monde.js?v=4"></script><script src="train.js?v=4"></script>
 <script>
 const $=i=>document.getElementById(i), jeu=$('jeu');
-const montre=n=>document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s'+n));
-const mot=(t,p,a,b)=>{$(t).textContent=a;$(p).textContent=b};
-const wagon=(n,a,b)=>()=>{montre(1);mot('t1','p1',a,b);if(n===1)tchou();const d=Train.wagon(n);setTimeout(tinte,d*.75);return d};
+const NEIGE={0:0,1:1,2:1,3:.25,4:0,5:1};let neige=0; // neige à l'écran selon la scène
+const montre=n=>{neige=NEIGE[n];document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s'+n));if(n!==1&&n<9)setTimeout(()=>{if(!$('s1').classList.contains('on'))Train.stop()},900)};
+const mot=(t,p,a,b)=>{const e=$(t);e.replaceChildren(...a.split(' ').flatMap((m,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);s.textContent=m;return[s,' ']}));const q=$(p);q.textContent=b;q.classList.remove('la');q.offsetWidth;q.classList.add('la')};
+const voile=(f,d=480)=>{const v=$('voile');v.classList.remove('go');v.offsetWidth;v.classList.add('go');setTimeout(f,CALME?0:d)};
+const wagon=(n,a,b)=>()=>{const f=()=>{montre(1);mot('t1','p1',a,b);setTimeout(Monde.stop,800)};if(n===1){voile(f);tchou()}else f();const d=Train.wagon(n);tchouf(d/1000);setTimeout(tinte,d*.75);return d};
 const PROG=/*PROG*/[
- ['🎢','Plus de 100 attractions','Des montagnes russes pour les plus courageux, des balades tranquilles pour les autres.'],
- ['🌍','Le tour de l’Europe à pied','Italie, Grèce, Suisse, Islande… Chaque quartier a ses maisons, ses décors et ses spécialités.'],
- ['🎭','Des spectacles','De quoi s’asseoir, souffler un peu et en prendre plein les yeux.'],
- ['🥨','Un bon repas tous ensemble','Une grande table, et personne qui fait la vaisselle.'],
- ['🎟️','Quand tu veux en 2027','La grande saison ouvre le 20 mars 2027. C’est toi qui choisis le jour.']
+ ['Plus de 100 attractions','Des montagnes russes pour les plus courageux, des balades tranquilles pour les autres.'],
+ ['Des manèges pour les petits','Raphaël va se régaler.'],
+ ['Le tour de l’Europe à pied','Italie, Grèce, Suisse, Islande… Chaque quartier a ses maisons, ses décors et ses spécialités.'],
+ ['Des spectacles','De quoi s’asseoir et souffler un peu, avec des étoiles plein les yeux.'],
+ ['Un bon repas tous ensemble','Une grande table, et personne qui fait la vaisselle.'],
+ ['Quand tu veux en 2027','La grande saison ouvre le 20 mars 2027. C’est toi qui choisis le jour.']
 ]/*FIN*/;
-const prog=i=>()=>{montre(4);const[a,b,c]=PROG[i];$('pic').textContent=a;mot('t4','p4',b,c);
-  ['pic','t4','p4'].forEach(k=>{const e=$(k);e.style.animation='none';e.offsetWidth;e.style.animation=''});
-  $('points').innerHTML=PROG.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');tinte()};
-// chaque étape : [ce qui se passe, le texte du bouton pour la suivante]
+const prog=i=>()=>{montre(4);Monde.globe(i);const[b,c]=PROG[i];mot('t4','p4',b,c);
+  $('points').innerHTML=PROG.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');grelots();return 1500};
+// chaque étape : [ce qui se passe (peut rendre un délai), le texte du bouton pour la suivante]
 const ETAPES=[
- [()=>{montre(0);$('s0').className='scene on attend';mot('t0','p0','Joyeux Noël Valérie','Il reste un cadeau sous le sapin, et il est pour toi.')},'Dénouer le ruban'],
- [()=>{$('s0').className='scene on e1';mot('t0','p0','Et voilà pour le ruban','Tu as une idée de ce que c’est ?');musique();tinte()},'Soulever le couvercle'],
- [()=>{$('s0').className='scene on e1 e2';mot('t0','p0','Quelque chose arrive…','On entend un petit train. Il y a du monde à bord !');fete()},'Voir qui est là'],
+ [()=>{montre(0);Monde.salon(0);mot('t0','p0','Joyeux Noël Valérie','Il reste un cadeau sous le sapin, et il est pour toi.')},'Dénouer le ruban'],
+ [()=>{Monde.salon(1);mot('t0','p0','Et voilà pour le ruban','Tu as une idée de ce que c’est ?');musique();froisse(.1,.7);tinte();return 1400},'Soulever le couvercle'],
+ [()=>{Monde.salon(2);mot('t0','p0','Quelque chose arrive…','On entend un petit train. Il y a du monde à bord !');grelots();setTimeout(()=>{fete();froisse(0,1.2)},900);setTimeout(tchou,1900);return 4300},'Voir qui est là'],
  [wagon(1,'Qui voilà ?','Ils ont pris le premier wagon.'),'Et derrière ?'],
  [wagon(2,'Et juste derrière…','Eux aussi sont du voyage.'),'Et ensuite ?'],
  [wagon(3,'Et encore derrière…','Tout le monde est là. Ou presque !'),'Et le dernier wagon ?'],
  [wagon(4,'Une place est libre','C’est la tienne. Monte, on t’emmène quelque part.'),'Monter dans le train'],
- [()=>{const d=Train.part();tchou();mot('t1','p1','C’est parti !','');mot('t2','p2','On arrive…','Des lumières, des manèges, des petites maisons de toute l’Europe. Tu devines ?');setTimeout(()=>{montre(2);setTimeout(()=>Train.stop(),800)},d);return d+900},'Où est-ce qu’on va ?'],
- [()=>{montre(2);mot('t2','p2','On t’emmène à Europa-Park !','Toute une journée, tous les huit.');fete()},'Voir mon cadeau'],
- [()=>{montre(3);fete()},'Qu’est-ce qui m’attend ?'],
- ...PROG.map((_,i)=>[prog(i),i<PROG.length-1?'La suite':'Terminer']),
- [()=>{montre(5);fete()},null]
+ [()=>{const d=Train.part();tchou();tchouf(2);mot('t1','p1','C’est parti !','');setTimeout(()=>voile(()=>{montre(2);Monde.parc(0);mot('t2','p2','On arrive…','Il fait encore nuit. Tu devines où on est ?')}),d);return d+2600},'Allumer les lumières'],
+ [()=>{montre(2);Monde.parc(1);mot('t2','p2','On t’emmène à Europa-Park !','Toute une journée, tous les huit.');fete();return 2600},'Voir mon cadeau'],
+ [()=>{montre(3);Monde.rayons();froisse(0,1);setTimeout(fete,800);return 2200},'Qu’est-ce qui m’attend ?'],
+ ...PROG.map((_,i)=>[prog(i),i<PROG.length-1?'Secouer la boule':'Terminer']),
+ [()=>{voile(()=>{montre(5);Monde.parc(1,1);mot('t5','p5','Joyeux Noël, on t’aime !','Il ne reste plus qu’à choisir la date, tous ensemble.');fete()})},null]
 ];
-let n=0,bloque=0;
+let n=0,bloque=1;
 function va(k){n=k;const[f,b]=ETAPES[k],d=f()||0;const s=$('suite');s.classList.add('cache');s.disabled=true;bloque=1;
   setTimeout(()=>{bloque=0;if(b){s.textContent=b;s.disabled=false;s.classList.remove('cache')}},k?Math.max(900,d):0)}
 jeu.addEventListener('click',e=>{if(e.target.closest('#son,a,#revoir')||bloque||n>=ETAPES.length-1)return;va(n+1)});
-$('revoir').onclick=()=>va(0);
+$('revoir').onclick=()=>voile(()=>va(0));
 
 // neige et confettis
-const cv=$('neige'),cx=cv.getContext('2d');let W,H,fl=[],cf=[];const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('neige'),cx=cv.getContext('2d');let W,H,fl=[],cf=[];const calme=CALME;let voit=0;
 function taille(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
   fl=Array.from({length:Math.min(90,W/6)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.3+Math.random()*.8,p:Math.random()*6}))}
 addEventListener('resize',taille);taille();
-function fete(){tinte(1);if(calme)return;const c=['#ffc657','#c4213d','#edf3f9','#5fae8f'];
-  for(let i=0;i<110;i++){const a=-Math.PI/2+(Math.random()-.5)*1.5,v=7+Math.random()*11;cf.push({x:W/2,y:H*.62,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:c[i%4],s:5+Math.random()*7,r:Math.random()*6,t:170})}}
-(function boucle(){cx.clearRect(0,0,W,H);cx.fillStyle='#ffffffcc';
-  for(const f of fl){if(!calme){f.y+=f.v;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+function fete(){tinte(1);if(calme)return;const c=['#ffc657','#e0425c','#edf3f9','#5fae8f','#ffe7a6'];
+  for(let i=0;i<150;i++){const a=-Math.PI/2+(Math.random()-.5)*1.5,v=7+Math.random()*11;cf.push({x:W/2,y:H*.62,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:c[i%5],s:6+Math.random()*8,r:Math.random()*6,k:Math.random()*6,t:210})}}
+(function boucle(){cx.clearRect(0,0,W,H);cx.fillStyle='#fff';voit+=(neige-voit)*.03;
+  for(const f of fl){if(!calme){f.y+=f.v;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}}if(voit>.02){cx.globalAlpha=voit*(.4+f.r*.16);cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}}cx.globalAlpha=1;
   cf=cf.filter(p=>--p.t>0&&p.y<H+20);
-  for(const p of cf){p.vy+=.22;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=.12;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  for(const p of cf){p.vy+=.22;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=.12;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;p.k+=.17;cx.scale(1,Math.cos(p.k));cx.globalAlpha=Math.min(1,p.t/40);cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);cx.fillStyle='#ffffff55';cx.fillRect(-p.s/2,-p.s/3,p.s*.4,p.s*.66);cx.restore()}
   requestAnimationFrame(boucle)})();
 
 // boîte à musique : « Mon beau sapin »
@@ -189,8 +179,20 @@ const A=[[67,.5],[72,.75],[72,.25],[72,1],[74,.5],[76,.75],[76,.25],[76,1.5],[76
 function musique(){pret();if(joue)return;joue=true;const tour=()=>{let t=ac.currentTime+.3;const t0=t;for(const[m,d]of[...A,[0,.5],...A,[0,.5],...B,...A]){if(m)note(hz(m+12),t,1.8,.07);t+=d*.62}setTimeout(tour,(t-t0+2)*1000)};tour()}
 function tinte(gros){try{pret();const t=ac.currentTime;(gros?[84,88,91,96,100]:[88,91]).forEach((m,i)=>note(hz(m),t+i*.09,1.1,.09))}catch(e){}}
 function tchou(){try{pret();const t=ac.currentTime;[[0,.35],[.45,.9]].forEach(([a,d])=>[466,587,698].forEach(f=>note(f,t+a,d,.06)))}catch(e){}}
+// bruits : souffle filtré (vapeur, papier, feux d'artifice) et grelots
+let bruit;function souffle(q,d,f,g,f2){if(!ac)return;if(!bruit){bruit=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const b=bruit.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),t=ac.currentTime+q;s.buffer=bruit;s.loop=true;b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(f2||f,t+d);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+d*.12);a.gain.exponentialRampToValueAtTime(.0003,t+d);s.connect(b).connect(a).connect(vol);s.start(t);s.stop(t+d+.05)}
+const froisse=(q,d)=>{try{pret();souffle(q,d,700,.12,3200)}catch(e){}};
+const tchouf=d=>{try{pret();for(let i=0,q=.1;q<d-.2;i++){souffle(q,.16,i%4?900:600,i%4?.05:.09,400);q+=.2+.1*q/d}souffle(d-.2,.9,2600,.06,900)}catch(e){}};
+const grelots=()=>{try{pret();const t=ac.currentTime;for(let i=0;i<9;i++)note(hz(100+[0,4,7,12][i%4]),t+i*.085,.35,.035);}catch(e){}};
+let dBoum=0;function boum(){try{if(!ac||ac.state!=='running'||ac.currentTime-dBoum<.25)return;dBoum=ac.currentTime;souffle(0,.7,180,.2,70);souffle(.12,.9,4200,.025,2600)}catch(e){}}
 $('son').onclick=()=>{muet=!muet;pret();vol.gain.value=muet?0:.6;$('son').textContent=muet?'🔕':'🔔';$('son').setAttribute('aria-label',muet?'Remettre la musique':'Couper la musique')};
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+
+// le ticket suit le doigt (ou la souris), sinon il se balance doucement
+let px=0,py=0,vu=-9;addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;vu=performance.now()/1000});
+if(!CALME)(function penche(ms){requestAnimationFrame(penche);if(!$('s3').classList.contains('on'))return;const t=ms/1000,l=Math.max(0,1-(t-vu)/2.5),b=$('bon');b.style.setProperty('--ry',(px*26*l+Math.sin(t*.9)*7*(1-l)).toFixed(2)+'deg');b.style.setProperty('--rx',(-py*20*l+Math.cos(t*.7)*4*(1-l)).toFixed(2)+'deg')})(0);
+// on ouvre quand le salon est chargé (ou après 8 secondes, quoi qu'il arrive)
+const debut=performance.now();(function pretA(){if(Monde.pretSalon()||performance.now()-debut>8000){Promise.race([document.fonts.load('20px Titre'),new Promise(r=>setTimeout(r,1500))]).finally(()=>{$('attente').classList.add('fini');va(0)})}else setTimeout(pretA,80)})();
 </script>
 </body>
 </html>

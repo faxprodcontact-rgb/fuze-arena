@@ -44,7 +44,9 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
 
 - `noel/` : cadeau de Noël 2026 à ouvrir clic par clic (bon pour une journée à Europa-Park). Une seule page, sans base de données ;
   textes et étapes dans `ETAPES` et `PROG` de `noel/index.html`, image du bon à garder : `noel/bon.jpg`.
-  Train animé (canvas) dans `noel/train.js` : prénoms et position des têtes dans `NOMS` ; changer `?v=` de `train.js` dans la page à chaque modification.
+  Animations (canvas) : `noel/monde.js` (salon et cadeau, parc et feux d'artifice, boule à neige, rayons du bon), `noel/train.js` (train ; prénoms
+  et position des têtes dans `NOMS`), `noel/outils.js` (outils communs, grande roue), `noel/lumieres.js` (position des ampoules peintes). Images dans
+  `noel/img/`. À chaque modification, changer le `?v=` des scripts dans la page et `V` dans `outils.js`.
 
 ## Publier une mise à jour
 
