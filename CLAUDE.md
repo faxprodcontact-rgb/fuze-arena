@@ -42,6 +42,9 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   Mise à jour des téléphones : à chaque changement de `bayonne/index.html`, changer `BUILD` (en haut de la
   page) ET `bayonne/version.json` ; la page se recharge seule si les deux diffèrent.
 
+- `noel/` : cadeau de Noël 2026 à ouvrir clic par clic (bon pour une journée à Europa-Park). Une seule page, sans base de données ;
+  textes et étapes dans `ETAPES` et `PROG` de `noel/index.html`, image du bon à garder : `noel/bon.jpg`.
+
 ## Publier une mise à jour
 
 Tout ce qui est poussé sur `main` part en ligne (GitHub Pages, 1 à 2 min ; en cas de retard,

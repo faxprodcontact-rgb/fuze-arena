@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un cadeau pour Valérie</title>
+<meta name="description" content="Il y a un cadeau sous le sapin. Touche-le pour l’ouvrir.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f2c40">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preload" as="image" href="train.jpg"><link rel="preload" as="image" href="parc.jpg">
+<style>
+@font-face{font-family:Titre;src:url(titre.woff2) format('woff2');font-display:block}
+@font-face{font-family:Texte;src:url(texte.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--nuit:#0f2c40;--nuit2:#1d4a5e;--neige:#edf3f9;--lavande:#c9d3ea;--rouge:#c4213d;--rouge2:#951630;--or:#ffc657;--encre:#17303f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--nuit)}
+body{font:500 19px/1.45 Texte,system-ui,sans-serif;color:var(--neige);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#jeu{position:fixed;inset:0;overflow:hidden;cursor:pointer;background:radial-gradient(120% 60% at 50% 78%,var(--nuit2),var(--nuit) 70%)}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;text-align:center;
+  padding:calc(env(safe-area-inset-top) + 7vh) 24px calc(env(safe-area-inset-bottom) + 92px)}
+.scene.on{opacity:1;visibility:visible}
+h1,h2,.nom{font-family:Titre,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,10.5vw,60px)} h2{font-size:clamp(31px,8.6vw,50px)}
+p{margin:12px auto 0;max-width:32ch;text-wrap:balance}
+#neige{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* le bouton « suite » */
+#suite{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 24px);
+  font:700 19px/1.2 Texte,sans-serif;color:var(--encre);background:var(--or);border:0;border-radius:99px;padding:16px 28px;min-height:54px;white-space:nowrap;cursor:pointer;
+  box-shadow:0 5px 0 #c98a1c;transition:opacity .3s}
+#suite:active{transform:translate(-50%,4px);box-shadow:0 1px 0 #c98a1c}
+#suite.cache{opacity:0;pointer-events:none}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#son{position:absolute;z-index:9;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:46px;height:46px;border:0;border-radius:50%;background:#0a2030aa;color:#fff;font-size:20px;cursor:pointer}
+
+/* le cadeau */
+#s0{justify-content:space-between}
+#cadeau{width:min(76vw,43vh,380px);overflow:visible;margin-bottom:3vh;filter:drop-shadow(0 22px 14px #06182488)}
+#cadeau g{transform-box:fill-box;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .7s}
+#noeud,#couv{transform-origin:50% 100%}
+#lueur{opacity:0;transform-origin:50% 100%;transform:scaleY(.1)}
+.attend #cadeau{animation:gigote 2.6s ease-in-out infinite}
+@keyframes gigote{0%,70%,100%{transform:none}76%{transform:rotate(-3deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-2deg)}94%{transform:rotate(1.5deg)}}
+.e1 #noeud{transform:translateY(130px) rotate(28deg) scale(.9);opacity:0}
+.e1 #ruban,.e1 #ruban2{opacity:0}
+.e1 #etiq{transform:translate(20px,150px) rotate(30deg);opacity:0}
+.e2 #couv{transform:translate(90px,-190px) rotate(38deg);opacity:0}
+.e2 #lueur{opacity:1;transform:none}
+
+/* le train */
+#s1{padding-left:0;padding-right:0}
+#s1 .txt{padding:0 24px;min-height:27vh;display:flex;flex-direction:column;justify-content:flex-end}
+#vue{position:relative;width:min(100vw,62vh);aspect-ratio:3/4;max-height:56vh;margin-top:3vh;overflow:hidden;border-block:6px solid var(--or)}
+@media(min-width:640px){#vue{border:6px solid var(--or);border-radius:18px}}
+#train{position:absolute;top:0;left:0;height:100%;width:400%;background:url(train.jpg) center/100% 100%;transition:transform 1.5s cubic-bezier(.45,0,.2,1)}
+
+/* la destination */
+.photo{padding-top:calc(env(safe-area-inset-top) + 6vh)}
+.photo::before{content:"";position:absolute;inset:0;background:url(parc.jpg) 50% 100%/cover;z-index:-1}
+.photo::after{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(#0f2c40e6 25%,#0f2c4000);z-index:-1}
+@media(min-aspect-ratio:3/4){.photo::before{background-size:auto 100%;background-repeat:no-repeat;background-color:var(--nuit);left:50%;right:auto;width:66.7vh;transform:translateX(-50%)}}
+#s2.on::before{animation:zoom 5s ease-out both}
+@keyframes zoom{from{filter:brightness(.15) blur(6px)}to{filter:none}}
+
+/* le bon */
+#s3{z-index:6;justify-content:center;padding-top:20px}
+#bon{width:min(100%,440px);background:var(--neige);color:var(--encre);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px #04121caa;transform:rotate(-1.5deg)}
+.on #bon{animation:sort .9s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes sort{from{transform:translateY(70vh) rotate(8deg)}}
+#bon .img{height:31vh;background:url(parc.jpg) 50% 72%/cover}
+#bon .corps{padding:20px 22px 22px;border-top:4px dashed var(--rouge)}
+#bon .pour{font-weight:700;color:var(--rouge)}
+#bon h2{font-size:clamp(23px,6.6vw,31px);line-height:1.16;margin-top:6px}
+#bon p{margin:12px auto 0;font-size:17px;max-width:none}
+
+/* le programme */
+#s4{justify-content:center}
+#s4 .pic{font-size:88px;line-height:1.1;margin-bottom:14px}
+#s4.on .pic,#s4 h2,#s4 p{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#points{display:flex;gap:9px;margin-top:28px}
+#points i{width:11px;height:11px;border-radius:50%;background:#ffffff3d}#points i.f{background:var(--or)}
+
+/* la fin */
+#s5 .liens{margin-top:auto;display:flex;flex-direction:column;gap:12px;align-items:center;margin-bottom:-60px}
+#s5 a,#s5 button{font:700 18px Texte,sans-serif;color:var(--encre);background:var(--or);border:0;border-radius:99px;padding:15px 26px;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 #c98a1c}
+#s5 button{background:var(--neige);box-shadow:0 5px 0 #8fa0bd}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="jeu">
+  <canvas id="neige" aria-hidden="true"></canvas>
+  <button id="son" aria-label="Couper la musique">🔔</button>
+
+  <section class="scene on attend" id="s0" aria-live="polite">
+    <div><h1 id="t0">Joyeux Noël Valérie</h1><p id="p0">Il reste un cadeau sous le sapin, et il est pour toi.</p></div>
+    <svg id="cadeau" viewBox="0 0 300 300" role="img" aria-label="Un paquet cadeau rouge avec un ruban doré">
+      <g id="lueur"><path d="M45 130 L-20 -150 H320 L255 130Z" fill="url(#g)"/></g>
+      <defs><linearGradient id="g" x1="0" x2="0" y1="1" y2="0"><stop stop-color="#ffe29a"/><stop offset="1" stop-color="#ffc657" stop-opacity="0"/></linearGradient></defs>
+      <rect x="35" y="115" width="230" height="180" rx="8" fill="#c4213d"/><path d="M35 115h230v26H35z" fill="#951630"/>
+      <g fill="#edf3f9"><circle cx="70" cy="180" r="6"/><circle cx="100" cy="235" r="6"/><circle cx="62" cy="265" r="6"/><circle cx="205" cy="170" r="6"/><circle cx="235" cy="215" r="6"/><circle cx="200" cy="262" r="6"/></g>
+      <g id="ruban"><rect x="132" y="115" width="36" height="180" fill="#ffc657"/></g>
+      <g id="couv"><rect x="22" y="78" width="256" height="46" rx="8" fill="#d8304d"/><g id="ruban2"><rect x="132" y="78" width="36" height="46" fill="#ffd57f"/></g></g>
+      <g id="noeud"><path d="M150 80C120 10 55 5 58 45c2 28 60 34 92 35z" fill="#ffc657"/><path d="M150 80c30-70 95-75 92-35-2 28-60 34-92 35z" fill="#ffc657"/><path d="M150 80C128 40 88 28 84 46c-2 16 40 28 66 34zM150 80c22-40 62-52 66-34 2 16-40 28-66 34z" fill="#d6962a"/><rect x="134" y="60" width="32" height="28" rx="9" fill="#ffd57f"/></g>
+      <g id="etiq"><path d="M176 130l14 14" stroke="#ffd57f" stroke-width="3"/><g transform="rotate(8 230 165)"><rect x="180" y="142" width="104" height="42" rx="6" fill="#edf3f9"/><text x="232" y="170" text-anchor="middle" font-family="Titre,serif" font-size="20" fill="#17303f">Valérie</text></g></g>
+    </svg>
+  </section>
+
+  <section class="scene" id="s1" aria-live="polite">
+    <div class="txt"><h2 id="t1"></h2><p id="p1" style="margin-inline:auto"></p></div>
+    <div id="vue"><div id="train"></div></div>
+  </section>
+
+  <section class="scene photo" id="s2" aria-live="polite"><h2 id="t2"></h2><p id="p2"></p></section>
+
+  <section class="scene" id="s3" aria-live="polite">
+    <div id="bon"><div class="img"></div><div class="corps"><div class="pour">Pour Valérie</div>
+      <h2>Bon pour une journée tous ensemble à Europa-Park</h2>
+      <p>pour partager des moments précieux ensemble</p>
+      <p><b>Pauline et Laurent, Simon et Romane, Marine et Benji</b></p></div></div>
+  </section>
+
+  <section class="scene" id="s4" aria-live="polite"><div class="pic" id="pic"></div><h2 id="t4"></h2><p id="p4"></p><div id="points" aria-hidden="true"></div></section>
+
+  <section class="scene photo" id="s5" aria-live="polite"><h2>Joyeux Noël, on t’aime !</h2><p>Il ne reste plus qu’à choisir la date, tous ensemble.</p>
+    <div class="liens"><a href="bon.jpg" download="bon-europa-park-valerie.jpg">Garder mon bon en image</a><button id="revoir">Revoir depuis le début</button></div></section>
+
+  <button id="suite">Dénouer le ruban</button>
+</main>
+<script>
+const $=i=>document.getElementById(i), jeu=$('jeu');
+const montre=n=>document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s'+n));
+const mot=(t,p,a,b)=>{$(t).textContent=a;$(p).textContent=b};
+const wagon=(n,a,b)=>()=>{montre(1);$('train').style.transform=`translateX(${-25*n}%)`;mot('t1','p1',a,b);tinte()};
+const PROG=/*PROG*/[
+ ['🎢','Plus de 100 attractions','Des montagnes russes pour les plus courageux, des balades tranquilles pour les autres.'],
+ ['🌍','Le tour de l’Europe à pied','Italie, Grèce, Suisse, Islande… Chaque quartier a ses maisons, ses décors et ses spécialités.'],
+ ['🎭','Des spectacles','De quoi s’asseoir, souffler un peu et en prendre plein les yeux.'],
+ ['🥨','Un bon repas tous ensemble','Une grande table, et personne qui fait la vaisselle.'],
+ ['🎟️','Quand tu veux en 2027','La grande saison ouvre le 20 mars 2027. C’est toi qui choisis le jour.']
+]/*FIN*/;
+const prog=i=>()=>{montre(4);const[a,b,c]=PROG[i];$('pic').textContent=a;mot('t4','p4',b,c);
+  ['pic','t4','p4'].forEach(k=>{const e=$(k);e.style.animation='none';e.offsetWidth;e.style.animation=''});
+  $('points').innerHTML=PROG.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');tinte()};
+// chaque étape : [ce qui se passe, le texte du bouton pour la suivante]
+const ETAPES=[
+ [()=>{montre(0);$('s0').className='scene on attend';mot('t0','p0','Joyeux Noël Valérie','Il reste un cadeau sous le sapin, et il est pour toi.')},'Dénouer le ruban'],
+ [()=>{$('s0').className='scene on e1';mot('t0','p0','Et voilà pour le ruban','Tu as une idée de ce que c’est ?');musique();tinte()},'Soulever le couvercle'],
+ [()=>{$('s0').className='scene on e1 e2';mot('t0','p0','Quelque chose arrive…','On entend un petit train. Il y a du monde à bord !');fete()},'Voir qui est là'],
+ [wagon(0,'Pauline et Laurent','sont dans le premier wagon.'),'Et derrière ?'],
+ [wagon(1,'Simon et Romane','ont pris le deuxième.'),'Et ensuite ?'],
+ [wagon(2,'Marine et Benji','sont dans le troisième.'),'Et le dernier wagon ?'],
+ [wagon(3,'Une place est libre','Valérie, c’est la tienne. Monte, on t’emmène quelque part.'),'Monter dans le train'],
+ [()=>{montre(2);mot('t2','p2','On arrive…','Des lumières, des manèges, des petites maisons de toute l’Europe. Tu devines ?');tinte()},'Où est-ce qu’on va ?'],
+ [()=>{montre(2);mot('t2','p2','On t’emmène à Europa-Park !','Toute une journée, tous les sept.');fete()},'Voir mon cadeau'],
+ [()=>{montre(3);fete()},'Qu’est-ce qui m’attend ?'],
+ ...PROG.map((_,i)=>[prog(i),i<PROG.length-1?'La suite':'Terminer']),
+ [()=>{montre(5);fete()},null]
+];
+let n=0,bloque=0;
+function va(k){n=k;const[f,b]=ETAPES[k];f();const s=$('suite');s.classList.add('cache');s.disabled=true;bloque=1;
+  setTimeout(()=>{bloque=0;if(b){s.textContent=b;s.disabled=false;s.classList.remove('cache')}},k?900:0)}
+jeu.addEventListener('click',e=>{if(e.target.closest('#son,a,#revoir')||bloque||n>=ETAPES.length-1)return;va(n+1)});
+$('revoir').onclick=()=>va(0);
+
+// neige et confettis
+const cv=$('neige'),cx=cv.getContext('2d');let W,H,fl=[],cf=[];const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function taille(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  fl=Array.from({length:Math.min(90,W/6)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.3+Math.random()*.8,p:Math.random()*6}))}
+addEventListener('resize',taille);taille();
+function fete(){tinte(1);if(calme)return;const c=['#ffc657','#c4213d','#edf3f9','#5fae8f'];
+  for(let i=0;i<110;i++){const a=-Math.PI/2+(Math.random()-.5)*1.5,v=7+Math.random()*11;cf.push({x:W/2,y:H*.62,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:c[i%4],s:5+Math.random()*7,r:Math.random()*6,t:170})}}
+(function boucle(){cx.clearRect(0,0,W,H);cx.fillStyle='#ffffffcc';
+  for(const f of fl){if(!calme){f.y+=f.v;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  cf=cf.filter(p=>--p.t>0&&p.y<H+20);
+  for(const p of cf){p.vy+=.22;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=.12;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  requestAnimationFrame(boucle)})();
+
+// boîte à musique : « Mon beau sapin »
+let ac,vol,muet=false,joue=false;
+function note(f,t,d=1.6,g=.13){const o=ac.createOscillator(),o2=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o2.frequency.value=f*3;o2.type=o.type='sine';
+  const a2=ac.createGain();a2.gain.value=.16;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.01);a.gain.exponentialRampToValueAtTime(.0005,t+d);
+  o.connect(a);o2.connect(a2).connect(a);a.connect(vol);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)}
+function pret(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();vol=ac.createGain();vol.gain.value=muet?0:.6;vol.connect(ac.destination)}ac.resume()}
+const hz=m=>440*2**((m-69)/12);
+const A=[[67,.5],[72,.75],[72,.25],[72,1],[74,.5],[76,.75],[76,.25],[76,1.5],[76,.5],[74,.5],[76,.5],[77,1],[71,1],[74,1],[72,1]],
+ B=[[79,.5],[79,.5],[76,.5],[81,1.5],[79,.5],[79,.5],[77,.5],[77,1.5],[77,.5],[77,.5],[74,.5],[79,1.5],[77,.5],[77,.5],[76,.5],[76,1.5]];
+function musique(){pret();if(joue)return;joue=true;const tour=()=>{let t=ac.currentTime+.3;const t0=t;for(const[m,d]of[...A,[0,.5],...A,[0,.5],...B,...A]){if(m)note(hz(m+12),t,1.8,.07);t+=d*.62}setTimeout(tour,(t-t0+2)*1000)};tour()}
+function tinte(gros){try{pret();const t=ac.currentTime;(gros?[84,88,91,96,100]:[88,91]).forEach((m,i)=>note(hz(m),t+i*.09,1.1,.09))}catch(e){}}
+$('son').onclick=()=>{muet=!muet;pret();vol.gain.value=muet?0:.6;$('son').textContent=muet?'🔕':'🔔';$('son').setAttribute('aria-label',muet?'Remettre la musique':'Couper la musique')};
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+</script>
+</body>
+</html>
