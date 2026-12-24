@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f2c40">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
-<link rel="preload" as="image" href="parc.jpg">
+<link rel="preload" as="image" href="parc.jpg?v=3">
 <style>
 @font-face{font-family:Titre;src:url(titre.woff2) format('woff2');font-display:block}
 @font-face{font-family:Texte;src:url(texte.woff2) format('woff2');font-weight:300 900;font-display:swap}
@@ -54,8 +54,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* la destination */
 .photo{padding-top:calc(env(safe-area-inset-top) + 6vh)}
-.photo::before{content:"";position:absolute;inset:0;background:url(parc.jpg) 50% 100%/cover;z-index:-1}
+.photo::before{content:"";position:absolute;inset:0;background:url(parc.jpg?v=3) 50% 100%/cover;z-index:-1}
 .photo::after{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(#0f2c40e6 25%,#0f2c4000);z-index:-1}
+@media(max-aspect-ratio:2/3){.photo::before{inset:auto 0 0 0;height:150vw;background-size:100% 100%;-webkit-mask-image:linear-gradient(#0000,#000 16%);mask-image:linear-gradient(#0000,#000 16%)}.photo::after{bottom:70%}}
 @media(min-aspect-ratio:3/4){.photo::before{background-size:auto 100%;background-repeat:no-repeat;background-color:var(--nuit);left:50%;right:auto;width:66.7vh;transform:translateX(-50%)}}
 #s2.on::before{animation:zoom 5s ease-out both}
 @keyframes zoom{from{filter:brightness(.15) blur(6px)}to{filter:none}}
@@ -65,7 +66,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #bon{width:min(100%,440px);background:var(--neige);color:var(--encre);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px #04121caa;transform:rotate(-1.5deg)}
 .on #bon{animation:sort .9s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes sort{from{transform:translateY(70vh) rotate(8deg)}}
-#bon .img{height:31vh;background:url(parc.jpg) 50% 72%/cover}
+#bon .img{height:31vh;background:url(parc.jpg?v=3) 50% 72%/cover}
 #bon .corps{padding:20px 22px 22px;border-top:4px dashed var(--rouge)}
 #bon .pour{font-weight:700;color:var(--rouge)}
 #bon h2{font-size:clamp(23px,6.6vw,31px);line-height:1.16;margin-top:6px}
@@ -80,7 +81,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #points i{width:11px;height:11px;border-radius:50%;background:#ffffff3d}#points i.f{background:var(--or)}
 
 /* la fin */
-#s5 .liens{margin-top:auto;display:flex;flex-direction:column;gap:12px;align-items:center;margin-bottom:-60px}
+#s5 .liens{margin-top:22px;display:flex;flex-direction:column;gap:12px;align-items:center}
 #s5 a,#s5 button{font:700 18px Texte,sans-serif;color:var(--encre);background:var(--or);border:0;border-radius:99px;padding:15px 26px;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 #c98a1c}
 #s5 button{background:var(--neige);box-shadow:0 5px 0 #8fa0bd}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
@@ -116,17 +117,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div id="bon"><div class="img"></div><div class="corps"><div class="pour">Pour Valérie</div>
       <h2>Bon pour une journée tous ensemble à Europa-Park</h2>
       <p>pour partager des moments précieux ensemble</p>
-      <p><b>Pauline et Laurent, Simon et Romane, Marine et Benji</b></p></div></div>
+      <p><b>Pauline et Laurent, Simon et Romane, Marine, Benji et Raphaël</b></p></div></div>
   </section>
 
   <section class="scene" id="s4" aria-live="polite"><div class="pic" id="pic"></div><h2 id="t4"></h2><p id="p4"></p><div id="points" aria-hidden="true"></div></section>
 
   <section class="scene photo" id="s5" aria-live="polite"><h2>Joyeux Noël, on t’aime !</h2><p>Il ne reste plus qu’à choisir la date, tous ensemble.</p>
-    <div class="liens"><a href="bon.jpg" download="bon-europa-park-valerie.jpg">Garder mon bon en image</a><button id="revoir">Revoir depuis le début</button></div></section>
+    <div class="liens"><a href="bon.jpg?v=3" download="bon-europa-park-valerie.jpg">Garder mon bon en image</a><button id="revoir">Revoir depuis le début</button></div></section>
 
   <button id="suite">Dénouer le ruban</button>
 </main>
-<script src="train.js?v=2"></script>
+<script src="train.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i), jeu=$('jeu');
 const montre=n=>document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s'+n));
@@ -152,7 +153,7 @@ const ETAPES=[
  [wagon(3,'Et encore derrière…','Tout le monde est là. Ou presque !'),'Et le dernier wagon ?'],
  [wagon(4,'Une place est libre','C’est la tienne. Monte, on t’emmène quelque part.'),'Monter dans le train'],
  [()=>{const d=Train.part();tchou();mot('t1','p1','C’est parti !','');mot('t2','p2','On arrive…','Des lumières, des manèges, des petites maisons de toute l’Europe. Tu devines ?');setTimeout(()=>{montre(2);setTimeout(()=>Train.stop(),800)},d);return d+900},'Où est-ce qu’on va ?'],
- [()=>{montre(2);mot('t2','p2','On t’emmène à Europa-Park !','Toute une journée, tous les sept.');fete()},'Voir mon cadeau'],
+ [()=>{montre(2);mot('t2','p2','On t’emmène à Europa-Park !','Toute une journée, tous les huit.');fete()},'Voir mon cadeau'],
  [()=>{montre(3);fete()},'Qu’est-ce qui m’attend ?'],
  ...PROG.map((_,i)=>[prog(i),i<PROG.length-1?'La suite':'Terminer']),
  [()=>{montre(5);fete()},null]

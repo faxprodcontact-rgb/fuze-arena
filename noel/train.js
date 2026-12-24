@@ -2,12 +2,12 @@
 const Train=(()=>{
  const cv=document.getElementById('train'),c=cv.getContext('2d'),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const img=s=>{const i=new Image();i.src=s;return i};
- const decor=img('decor.jpg'),im=['loco','wagon1','wagon2','wagon3','wagon4'].map(n=>img(n+'.webp'));
- // prénoms : [prénom, position de la tête (0 à 1 dans la largeur, dans la hauteur du dessin), décalage de la pancarte]
+ const decor=img('decor.jpg'),im=['loco','wagon1','wagon2','wagon3','wagon4'].map(n=>img(n+'.webp?v=3'));
+ // prénoms : [prénom, position de la tête (0 à 1 dans la largeur, dans la hauteur du dessin), décalage de la pancarte, hauteur en plus]
  const NOMS=[[],
   [['Pauline',.37,.06,-.11],['Laurent',.7,0,.09]],
   [['Romane',.33,.09,-.08],['Simon',.69,0,.08]],
-  [['Marine',.29,.09,-.06],['Benji',.66,0,.09]],
+  [['Marine',.26,.02,-.11],['Raphaël',.53,.24,-.01,.26],['Benji',.74,0,.09]],
   [['Valérie',.55,.06,0]]];
  const ROUES=[[.2,.42,.64],[.22,.78],[.22,.78],[.22,.78],[.24,.8]],CHEMINEE=[.73,0];
  let W,H,w,pas,rail,r,actif=false,t=0,avant=0,sol=0,fond=0,cam=0,de=0,vers=0,t0=0,duree=1,cible=-1,fumee=[],pop=0,dernier=0;
@@ -19,9 +19,9 @@ const Train=(()=>{
  function vaVers(x,d){de=cam;vers=x;t0=t;duree=calme?.01:d}
  function roue(x,y,a){c.save();c.translate(x,y);c.rotate(a);c.lineWidth=r*.24;c.strokeStyle='#ffc657';c.fillStyle='#951630';c.beginPath();c.arc(0,0,r*.86,0,7);c.fill();c.stroke();
   c.lineWidth=r*.13;for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,r*.8);c.stroke()}c.fillStyle='#ffd57f';c.beginPath();c.arc(0,0,r*.24,0,7);c.fill();c.restore()}
- function pancarte(nom,hx,hy,dx,e){ // hx,hy = sommet de la tête
+ function pancarte(nom,hx,hy,dx,e,plus){ // hx,hy = sommet de la tête
   const f=Math.max(20,w*.072);c.font=f+'px Titre,Georgia,serif';const l=c.measureText(nom).width+f*1.1,h=f*1.75,saut=Math.sin(t*3+hx*.02)*3;
-  c.save();c.translate(hx,hy-6);c.scale(e,e);const cx=dx,cy=-f*.7-h/2+saut;
+  c.save();c.translate(hx,hy-6);c.scale(e,e);const cx=dx,cy=-f*.7-h/2+saut-plus;
   c.fillStyle='#06182466';c.beginPath();c.roundRect(cx-l/2,cy-h/2+5,l,h,h*.32);c.fill();
   c.fillStyle='#fff';c.beginPath();c.roundRect(cx-l/2,cy-h/2,l,h,h*.32);c.fill();
   const px=Math.max(-l/2+16,Math.min(l/2-16,-cx*.8))+cx;c.beginPath();c.moveTo(px-9,cy+h/2-1);c.lineTo(0,2);c.lineTo(px+9,cy+h/2-1);c.fill();
@@ -55,7 +55,7 @@ const Train=(()=>{
    for(const q of ROUES[i])roue(x-lb/2+lb*q,rail-r,ang);
    c.save();c.translate(x,bas);c.rotate(calme?0:Math.sin(t*4+i)*.006);c.drawImage(b,-lb/2,-hh,lb,hh);c.restore();
    if(i===cible){pop=Math.min(1,p>.72?pop+dt*2.6:0);if(calme)pop=1;
-    NOMS[i].forEach(([n,a,y,dx],k)=>{const q=Math.max(0,Math.min(1,pop*1.5-k*.5));if(q)pancarte(n,x-lb/2+lb*a,bas-hh*(1-y),dx*w,1+2.7*Math.pow(q-1,3)+1.7*Math.pow(q-1,2))})}}
+    NOMS[i].forEach(([n,a,y,dx,z=0],k)=>{const q=Math.max(0,Math.min(1,pop*2-k*.5));if(q)pancarte(n,x-lb/2+lb*a,bas-hh*(1-y),dx*w,1+2.7*Math.pow(q-1,3)+1.7*Math.pow(q-1,2),z*w)})}}
  }
  return{
   entre(){ // le train attend hors de l'écran, à gauche
