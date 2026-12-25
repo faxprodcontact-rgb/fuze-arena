@@ -52,6 +52,11 @@ n'est pas développeur : répondre en français, simplement, sans jargon.
   et position des têtes dans `NOMS`), `noel/outils.js` (outils communs, grande roue), `noel/lumieres.js` (position des ampoules peintes). Images dans
   `noel/img/`. À chaque modification, changer le `?v=` des scripts dans la page et `V` dans `outils.js`.
 
+- `cadeau/` : « Cadeau De Noël », le concert offert à Sabine et Papa (dix jeux avec les photos de famille, puis l'annonce, les deux billets et les prénoms). Sans base
+  de données, page non référencée. `index.html` (pages et styles), `intro.js` (allumette, labyrinthe), `jeux.js` (un bloc par jeu, photos gagnées dans `PHOTOS`), `site.js`
+  (passages entre pages, indices, affiche, billets, fin), `feu.js` (flammes et papier brûlé, WebGL), `son.js` (musique et particules). `#jeux` à la fin de l'adresse saute l'intro.
+  À chaque modification, augmenter le `?v=` des scripts en bas de la page. Les billets sont redessinés : ne jamais publier le vrai (code-barres, coordonnées).
+
 ## Publier une mise à jour
 
 Tout ce qui est poussé sur `main` part en ligne (GitHub Pages, 1 à 2 min ; en cas de retard,

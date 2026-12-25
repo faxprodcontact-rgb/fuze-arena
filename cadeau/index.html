@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<title>Cadeau De Noël</title>
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="description" content="Un cadeau à ouvrir à deux, pour Sabine et Papa.">
+<meta property="og:title" content="Cadeau De Noël"><meta property="og:description" content="Un cadeau à ouvrir à deux, pour Sabine et Papa."><meta property="og:type" content="website"><meta property="og:url" content="https://faxprodcontact-rgb.github.io/fuze-arena/cadeau/"><meta property="og:image" content="https://faxprodcontact-rgb.github.io/fuze-arena/cadeau/icones/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#1d0820"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cadeau De Noël"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url(bricolage.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%;font-display:block}
+:root{color-scheme:light;--nuit:#1d0820;--prune:#3A0F3D;--rouge:#C4122F;--orange:#F2541B;--jaune:#FFB000;--creme:#FFE7B0;--rose:#F8BBCB}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--nuit)}
+body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--rose);color:var(--prune);font:500 17px/1.5 'Bricolage Grotesque','Arial Narrow',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.intro{overflow:hidden;height:100svh;background:var(--nuit)}
+h1,h2,.big{font-weight:800;font-stretch:75%;line-height:.88;letter-spacing:-.005em;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.btn{min-height:48px;padding:10px 22px;border-radius:99px;background:var(--prune);color:var(--rose);font-weight:700}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:4px}
+.l{display:inline-block;will-change:transform}
+.w{display:inline-block;white-space:nowrap}
+#etincelles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#son{position:fixed;z-index:60;right:12px;top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;background:var(--prune);color:var(--creme);display:grid;place-items:center}
+#son svg{width:24px;height:24px}#son[aria-pressed=false] .on{display:none}#son[aria-pressed=true] .off{display:none}
+#brule{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:8}
+img{-webkit-user-drag:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="intro">
+
+<style>
+#intro{position:fixed;inset:0;z-index:20;background:var(--nuit);color:var(--creme);overflow:hidden;user-select:none;-webkit-user-select:none}
+#a1,#a2{position:absolute;inset:0}
+#a1{display:flex;flex-direction:column;align-items:center;touch-action:none}
+#a1 .mots{padding:max(76px,10svh) 20px 0;text-align:center;max-width:900px}
+#a1 h1{font-size:clamp(46px,min(13.5vw,11svh),112px)}
+#a1 p{font-size:clamp(18px,2.4vh,24px);margin-top:16px;color:var(--rose)}
+#boite{position:relative;flex:1;width:min(100%,620px);min-height:0;overflow:visible;cursor:grab;touch-action:none}
+#a1 .btn{background:none;color:var(--rose);text-decoration:underline;text-underline-offset:4px;margin-bottom:max(18px,3svh)}
+#lueur{position:absolute;left:0;top:0;pointer-events:none}#lueur i{position:absolute;width:200vmax;height:200vmax;left:-100vmax;top:-100vmax;border-radius:50%;transform:scale(0)}#lueur i:nth-child(1){background:#2c0b30}#lueur i:nth-child(2){background:var(--prune)}#lueur i:nth-child(3){background:#561243}#lueur i:nth-child(4){background:#7a1a3f}
+#torche{position:absolute;left:0;top:0;width:240px;height:240px;margin:-202px 0 0 -120px;pointer-events:none;z-index:4;visibility:hidden;transform-origin:120px 202px}
+#a2 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#consigne{position:absolute;left:20px;right:76px;top:18px;font-size:clamp(20px,5.2vw,32px);line-height:1.12;font-weight:700;font-stretch:80%;max-width:23em;pointer-events:none}
+#passer{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;min-height:44px;padding:0 16px;color:var(--rose);font-size:15px;text-decoration:underline;text-underline-offset:4px;z-index:3}
+#prenom{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;z-index:2}
+#prenom .big{font-size:clamp(90px,min(30vw,46svh),380px);color:var(--jaune);white-space:nowrap}
+#prenom p{font-size:clamp(22px,5vw,40px);font-weight:700;font-stretch:80%;color:var(--creme);margin-top:10px}
+#anneaux{position:fixed;inset:0;z-index:40;pointer-events:none}#anneaux:empty{display:none}.anneau{position:absolute;inset:0;z-index:9;display:grid;place-items:center;text-align:center;padding:16px}
+@media(min-aspect-ratio:1/1){#consigne{max-width:none}}
+.anneau .big{font-size:clamp(76px,min(25vw,40svh),360px)}
+</style>
+<div id="intro">
+  <div id="a1">
+    <div id="lueur"><i></i><i></i><i></i><i></i></div>
+    <div class="mots" style="position:relative"><h1 id="t1">Sabine, Papa, il fait un peu sombre ici</h1><p id="s1">Attrapez l'allumette et frottez-la sur la boîte.</p></div>
+    <svg id="boite" viewBox="0 0 400 430" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g id="corps">
+        <path d="M52 250 L340 250 L366 276 L366 392 L340 392 L52 392Z" fill="#7d0d22"></path>
+        <path d="M340 250 L366 276 L366 392 L340 392Z" fill="#5d0a1c"></path>
+        <rect x="34" y="236" width="306" height="42" fill="#6b3a2c"></rect>
+        <g fill="#8a5140"><circle cx="50" cy="248" r="2"></circle><circle cx="76" cy="264" r="2"></circle><circle cx="104" cy="250" r="2"></circle><circle cx="130" cy="268" r="2"></circle><circle cx="158" cy="252" r="2"></circle><circle cx="186" cy="265" r="2"></circle><circle cx="214" cy="249" r="2"></circle><circle cx="240" cy="266" r="2"></circle><circle cx="268" cy="251" r="2"></circle><circle cx="296" cy="264" r="2"></circle><circle cx="322" cy="250" r="2"></circle></g>
+        <rect x="34" y="278" width="306" height="114" fill="#C4122F"></rect>
+        <rect x="46" y="290" width="282" height="90" fill="none" stroke="#FFB000" stroke-width="3"></rect>
+        <text x="187" y="330" text-anchor="middle" font-size="26" font-weight="800" fill="#FFE7B0" style="font-stretch:80%">Pour Sabine et Papa</text>
+        <text x="187" y="360" text-anchor="middle" font-size="19" font-weight="600" fill="#F8BBCB">Cadeau De Noël</text>
+      </g>
+      <path id="raies" d="" fill="none" stroke="#FFB000" stroke-width="4" stroke-linecap="round" opacity="0"></path>
+      <g id="allumette"><path d="M-6 8 L6 8 L6 190 L-6 190Z" fill="#E9B984"></path><path d="M1 8 L6 8 L6 190 L1 190Z" fill="#C98F5C"></path><path id="noirci" d="M-6 8 L6 8 L6 8 L-6 8Z" fill="#1d0820"></path><path id="bout" d="M0 -16 C12 -16 13 -2 9 12 L-9 12 C-13 -2 -12 -16 0 -16Z" fill="#F2541B"></path><rect x="-70" y="-50" width="140" height="270" fill="transparent"></rect></g>
+    </svg>
+    <button class="btn" id="auto" style="position:relative">Craquer l'allumette pour moi</button>
+  </div>
+  <div id="a2" hidden>
+    <canvas id="laby" aria-label="Labyrinthe : touchez un endroit, ou utilisez les flèches du clavier, pour déplacer la flamme"></canvas>
+    <p id="consigne" aria-live="polite"></p>
+    <div id="prenom" aria-live="polite"></div>
+    <button id="passer">Passer le labyrinthe</button>
+  </div>
+  <canvas id="torche" aria-hidden="true"></canvas>
+</div>
+<div id="anneaux" aria-hidden="true"></div>
+<canvas id="etincelles" aria-hidden="true"></canvas>
+<button id="son" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"></path><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"></path><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"></path></svg></button>
+
+<main id="site" inert>
+<style>
+html,body{height:100%;overflow:hidden}
+#site{position:fixed;inset:0;--nav:84px}
+.page{position:absolute;inset:0 0 var(--nav);overflow:hidden auto;outline:0;padding:max(20px,3svh) max(16px,4vw)}
+.colonne{display:flex;flex-direction:column}
+.page h2{font-size:min(12.6vw,8.6svh,120px);flex:none;padding-right:56px}
+.aide{font-size:clamp(18px,2.8svh,26px);line-height:1.25;font-weight:600;margin-top:12px;flex:none;min-height:2.5em;text-wrap:pretty}
+#nav{position:absolute;inset:auto 0 0;height:var(--nav);background:var(--nuit);z-index:9;display:flex;align-items:center;gap:14px;padding:0 max(16px,4vw)}
+#retour{width:52px;height:52px;flex:none;border-radius:50%;border:2px solid var(--rose);color:var(--rose);display:grid;place-items:center}
+#retour[disabled]{visibility:hidden}
+#retour svg,#suite svg{width:24px;height:24px;flex:none}
+#pas{flex:1;display:flex;gap:3px;justify-content:center}#pas i{flex:0 1 20px;height:26px;border-radius:4px;background:#5a2a5e;transition:background .3s}#pas i.ok{background:var(--jaune)}
+#suite{min-height:58px;padding:8px 24px;border-radius:99px;background:var(--jaune);color:var(--prune);font-size:21px;font-weight:800;font-stretch:80%;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#suite[disabled]{background:#5a2a5e;color:var(--rose);cursor:default}#suite[disabled] svg{display:none}
+#suite:not([disabled]){animation:appel 1.111s ease-in-out infinite alternate}@keyframes appel{to{transform:scale(1.06)}}
+</style>
+<style>
+#hero{padding:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--rose);overflow:hidden}
+#hero h1{position:relative;z-index:2;pointer-events:none;padding:max(20px,3svh) 16px 0;font-size:min(25.8vw,20svh);line-height:.84}
+#hero h1 span.r{display:block;white-space:nowrap}
+#hero h1 .feu{font-size:1.18em;line-height:.86}
+#hero h1 .l{cursor:pointer;pointer-events:auto}
+#scenefeu{position:relative;clip-path:inset(-100vh 0 0 0);min-height:0}#feu{position:absolute;inset:-34% 0 0;width:100%;height:134%;display:block;pointer-events:none}#couple{position:absolute;left:50%;bottom:-30%;height:118%;translate:-50% 0;transform-origin:50% 80%}#couple img{height:100%;width:auto;display:block;max-width:none}#fosse2{position:absolute;left:0;bottom:-2px;width:100%;height:clamp(56px,17%,110px);pointer-events:none}
+#ruban{z-index:3;background:var(--prune);color:var(--rose);padding:18px 16px max(20px,3svh);display:flex;justify-content:space-between;gap:16px;align-items:center;position:relative}
+#ruban p{text-wrap:balance;font-size:clamp(23px,6.2vw,44px);line-height:1.04;font-weight:700;font-stretch:80%}
+@media (min-aspect-ratio:1/1){#hero{grid-template:minmax(0,1fr) auto/54% 46%}#hero h1{align-self:center;padding:0 0 0 4vw;font-size:min(14vw,38svh)}#hero #scenefeu{grid-column:2;grid-row:1}#ruban{grid-column:1/3;padding-inline:4vw}}
+</style>
+
+
+<style>
+.arene{position:relative;flex:1;min-height:250px;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.arene button{touch-action:none;font-weight:800;font-stretch:75%;line-height:1}
+.arene svg{display:block;width:100%;pointer-events:none}
+.verdict{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;z-index:8}
+.verdict .big{font-size:min(38vw,34svh,300px);white-space:nowrap;-webkit-text-stroke:.09em var(--prune);paint-order:stroke fill;color:var(--jaune)}.verdict .l{-webkit-text-stroke:inherit;paint-order:inherit}
+.arene{margin-inline:calc(-1*max(16px,4vw));margin-bottom:calc(-1*max(20px,3svh));overflow:hidden}
+#simon{background:var(--prune);color:var(--creme)}#tournage{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;left:14px;right:14px;top:10px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;pointer-events:none;background:var(--nuit);border-radius:99px;padding:6px 14px}#hud b{width:14px;height:14px;border-radius:50%;background:#ff3b4e}#pellicule{flex:1;height:14px;background:#5a2a5e;border-radius:9px;overflow:hidden}#pellicule i{display:block;height:100%;width:0;background:var(--jaune)}
+#clap{position:absolute;left:50%;top:50%;width:min(62vw,40svh,300px);margin:max(-26vw,-17svh) 0 0 calc(-1*min(31vw,20svh,150px))}#clap svg{overflow:visible}
+#laurent .verdict{place-content:start center}
+#laurent{background:#8e0f24;color:var(--creme)}#bar{position:absolute;inset:0;height:100%;overflow:visible}#pompe{position:absolute;inset:0;width:100%}
+#marine{background:var(--orange)}#danse{position:absolute;left:0;top:0;height:calc(100% - 84px);overflow:visible}#piste{position:absolute;inset:0;max-width:560px;margin-inline:auto}.fleche{position:absolute;top:0;width:min(15vw,72px);will-change:transform}
+#pads{position:absolute;left:0;right:0;bottom:10px;max-width:560px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}.pad{width:min(20vw,84px);aspect-ratio:1;border-radius:50%;background:var(--creme);color:var(--prune);box-shadow:0 0 0 5px var(--prune);display:grid;place-items:center;height:min(20vw,84px)}
+#benji{background:var(--creme)}#ours{position:absolute;left:50%;top:0;height:calc(100% - 118px);width:auto!important;aspect-ratio:320/370;translate:-50% 0;transform-origin:50% 100%;overflow:visible}#trousse{position:absolute;left:8px;right:8px;bottom:10px;max-width:620px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.outil{cursor:grab;font-size:clamp(14px,2.2svh,19px);position:relative}.outil svg{width:min(17vw,70px)!important;margin:0 auto 4px}.outil span{display:block}
+#romane{background:var(--rose)}#main{position:absolute;left:0;right:78px;top:0;bottom:0;width:calc(100% - 78px)!important;height:100%;overflow:visible;cursor:none}#flacons{position:absolute;right:12px;top:0;bottom:8px;width:66px;display:flex;flex-direction:column;justify-content:space-evenly;z-index:3}.flacon{padding:6px 10px;border-radius:14px;min-height:0}.flacon svg{max-height:15svh}.flacon[aria-pressed=true]{background:var(--creme);box-shadow:0 0 0 4px var(--prune)}
+#pauline{background:var(--orange)}#pauline .aide,#raphael .aide{font-size:clamp(20px,3.3svh,32px);line-height:1.12;font-weight:800;font-stretch:80%}#ville{position:absolute;inset:0 0 58px}#soleil{position:absolute;right:12%;top:7%;width:min(27vw,20svh);aspect-ratio:1;border-radius:50%;background:var(--creme)}#fondville{position:absolute;inset:0;height:100%}.monument{position:absolute;left:0;bottom:-4px;width:min(66vw,calc((100svh - 84px)*.46),380px);will-change:transform}.monument svg{overflow:visible}
+#moselle{position:absolute;left:0;right:0;bottom:0;height:70px;pointer-events:none}#vagues{position:absolute;left:0;top:0;width:3120px!important;height:100%}#bateau{position:absolute;left:50%;bottom:20px;width:min(34vw,170px)!important;margin-left:max(-17vw,-85px)}
+#raphael{background:var(--rose)}#coulisses{position:absolute;inset:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));padding:0 6vw 10px;gap:4px 8vw;justify-items:center;max-width:1000px;margin-inline:auto}.planque{position:relative;height:100%;aspect-ratio:120/160;max-width:100%}.planque .objet{position:absolute;left:0;bottom:0;transform-origin:50% 100%}.planque .fond{position:absolute;inset:0 0 4%;clip-path:inset(-80% -30% 0 -30%)}#petit{position:absolute;left:4%;bottom:0;width:92%;height:auto;max-width:none;transform-origin:50% 100%}
+@media(min-aspect-ratio:1/1){#coulisses{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))}#flacons{right:12vw}#main{left:0;right:0;width:100%!important}}
+#premier{background:var(--jaune)!important;color:var(--prune)!important}
+#ecg{position:absolute;left:0;top:16%;height:46%;opacity:.28}.coeur{position:absolute;width:26px;margin:-13px;z-index:6;pointer-events:none}.coeur svg{width:100%;display:block}.etoile{position:absolute;width:26px;height:26px;margin:-13px;pointer-events:none;z-index:4}
+.pad{position:relative}.onde{position:absolute;inset:0;border-radius:50%;border:5px solid var(--creme);pointer-events:none}
+#astres{position:absolute;inset:0;height:100%;opacity:0}#loin,#fondville{position:absolute;left:0;top:0;width:200%!important;height:100%}#nuages i{position:absolute;left:0;top:9%;width:120px;height:26px;border-radius:99px;background:var(--creme);opacity:.35}#nuages i::before{content:"";position:absolute;left:26px;bottom:9px;width:56px;height:34px;border-radius:99px;background:inherit}#nuages i:nth-child(2){top:24%;scale:.7}#nuages i:nth-child(3){top:3%;scale:.55}
+.monument .halo{position:absolute;left:4%;right:4%;top:6%;aspect-ratio:1;border-radius:50%;background:var(--jaune);transform:scale(0)}.monument svg{position:relative}
+#reflets{position:absolute;inset:0;overflow:hidden;opacity:.26}#reflets i{position:absolute;left:0;top:14px;width:min(66vw,calc((100svh - 84px)*.46),380px);transform-origin:0 0}#reflets i svg{transform:translateY(-100%)}#vagues2{position:absolute;left:0;top:-8px;width:3120px!important;height:100%}
+#patte{position:absolute;left:0;top:0;width:min(27%,130px)!important;margin:-4px 0 0 max(-13.5%,-65px);pointer-events:none;overflow:visible;visibility:hidden}
+#dalles path{opacity:.3}
+#depart .morceaux{position:relative}#depart .morceaux span i{font-style:normal;display:inline-block}.vinyle svg{overflow:visible}#papier{position:absolute;inset:-3px;border-radius:24px;background:linear-gradient(90deg,transparent 44%,var(--creme) 44% 56%,transparent 56%),linear-gradient(transparent 46%,var(--creme) 46% 54%,transparent 54%),repeating-linear-gradient(45deg,var(--orange) 0 26px,#e2471a 26px 52px)}#paquet{position:relative}#paquet #brule{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}
+.vol{position:fixed;left:0;top:0;width:70px;height:70px;border-radius:14px;box-shadow:0 0 0 5px var(--prune);z-index:35;pointer-events:none}
+#noeud{position:absolute;left:50%;top:50%;width:min(58vw,320px);translate:-50% -55%;pointer-events:none;overflow:visible;visibility:hidden}
+#faisceaux{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#plateau{position:relative}#plateau .cone{display:none}
+</style>
+
+<style>
+#quand{background:var(--jaune);align-items:center;gap:18px}#quand h2,#quand .aide{align-self:stretch;max-width:1000px;width:100%;margin-inline:auto}
+#carte{position:relative;flex:none;width:min(100%,calc((100svh - 84px - 34svh - 70px)*.75));background:var(--prune);border-radius:14px;overflow:hidden;isolation:isolate}
+#carte img{display:block;width:100%;height:auto}
+#carte canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+@media(min-aspect-ratio:1/1){#carte{width:min(100%,calc((100svh - 84px - 14svh - 170px)*.75))}}
+#groupe{background:var(--nuit);color:var(--creme);padding-bottom:12px}
+#plateau{flex:1;min-height:260px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:6px calc(-1*max(16px,4vw) + 4px) 0}
+#plateau button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:14px;text-align:center}
+#plateau .cone{position:absolute;inset:0 -16% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:var(--c);opacity:.16;transition:opacity .25s}
+#plateau [aria-pressed=true] .cone{opacity:.95}
+#plateau svg{position:relative;width:min(100%,18svh,170px);margin-bottom:10px;overflow:visible;color:var(--rose);transform-origin:50% 100%}
+#plateau [aria-pressed=true] svg{color:var(--nuit)}
+#plateau b,#plateau span{position:relative;font-stretch:78%;line-height:1.08}
+#plateau b{font-size:clamp(17px,2.4vw,30px);font-weight:800;min-height:1.3em;display:flex;align-items:flex-end}
+#plateau span{font-size:clamp(14px,1.5vw,18px);margin-top:4px}
+#note{font-size:15px;line-height:1.35;color:var(--creme);max-width:28em}
+#premier{background:var(--orange);padding-bottom:0}#premier .aide{transform-origin:0 50%;min-height:1.3em;font-size:clamp(20px,3.4svh,34px)}
+#jauge{flex:none;height:26px;border-radius:99px;background:var(--prune);margin-top:14px;padding:5px}#jauge i{display:block;height:100%;border-radius:99px;background:#ff5a3c;width:0;min-width:16px}
+#fosse{flex:1;min-height:240px;position:relative;margin:14px calc(-1*max(16px,4vw)) 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden}
+#fan{width:min(94vw,calc((100svh - 84px)*.72),760px);margin-bottom:calc(-1*clamp(36px,6svh,64px));touch-action:manipulation}#fan{position:relative;z-index:2}#papa{display:block;position:relative;transform-origin:50% 100%}#papa img{width:100%;height:auto;display:block;pointer-events:none}#papa img:not(:nth-child(2)){position:absolute;inset:0}#papa .bras{transform-origin:94.5% 97%}#foule{z-index:3}.copains{position:absolute;bottom:5%;width:min(46vw,calc((100svh - 84px)*.32),380px);opacity:0}.copains img{width:100%;display:block;transform-origin:50% 100%}#c1{left:max(1%,calc(50% - 380px))}#c2{right:max(1%,calc(50% - 380px))}
+#foule{display:block;width:100%;height:clamp(74px,13svh,150px);position:relative;pointer-events:none;flex:none}
+#disques{background:var(--orange)}#disques .aide{min-height:0}
+#bac{flex:1;display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-content:center;margin-top:12px;--v:calc((100svh - 390px)/2)}
+#bac button{text-align:center}.vinyle{display:block;width:min(100%,var(--v),300px);aspect-ratio:1;margin-inline:auto;touch-action:none}.vinyle svg{width:100%;display:block}
+#bac b{display:block;margin-top:8px;font-size:clamp(19px,2.4vw,32px);line-height:1;font-weight:800;font-stretch:75%}#bac span.t{display:block;margin-top:4px;line-height:1.2;font-size:15px}
+@media(min-aspect-ratio:1/1){#bac{grid-template-columns:repeat(4,minmax(0,1fr));--v:calc(100svh - 370px)}}
+#qui{background:var(--rouge);color:var(--creme);justify-content:center}#qui h2{font-size:min(11vw,7svh)}
+#noms{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:max(40px,6svh) 0;margin:max(44px,7svh) calc(-1*max(16px,4vw)) calc(-1*max(20px,3svh))}
+.bande{position:relative;display:flex;align-items:center;justify-content:flex-end;background:var(--f);color:var(--e,var(--creme));padding:0 max(16px,4vw);text-align:right;isolation:isolate;clip-path:inset(-60% 0 0 0)}.bande.inv{justify-content:flex-start;text-align:left}
+.bande img{position:absolute;left:max(2vw,calc(50% - 460px));top:max(-42px,-6svh);width:min(40vw,27svh,330px);height:auto;transform-origin:50% 100%;z-index:-1}.bande.inv img{left:auto;right:max(2vw,calc(50% - 460px));width:min(44vw,30svh,360px)}.bande.large img{width:min(66vw,46svh,560px);left:-3vw;top:auto;bottom:0}
+.bande span{pointer-events:none}.bande b{display:block;font-size:min(13.5vw,8.4svh,104px);font-weight:800;font-stretch:75%;line-height:.88;white-space:nowrap}.bande.large b{font-size:min(10vw,6.3svh,80px);line-height:.92}
+@media(min-aspect-ratio:1/1){.bande{padding-inline:22vw}}
+#billets{background:var(--jaune)}#billets .aide{min-height:1.3em}#fente{flex:none;height:14px;border-radius:9px;background:var(--nuit);margin-top:14px;position:relative;z-index:2;box-shadow:0 5px 0 #d98f00}
+#paire{flex:1;min-height:0;display:grid;align-content:space-evenly;justify-items:center;gap:12px;margin-top:-7px;perspective:1100px;clip-path:inset(0 -100vw -100vh)}
+.billet{width:min(100%,620px,calc((100svh - 84px - 290px)*.95));aspect-ratio:1.92;transform-style:preserve-3d;touch-action:none;text-align:left}.recto{position:absolute;inset:0;display:flex;border-radius:14px;overflow:hidden;color:var(--e);-webkit-mask:radial-gradient(circle 11px at 71% 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 11px at 71% 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 11px at 71% 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 11px at 71% 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat;container-type:inline-size}
+.billet{position:relative}.recto .corps{position:relative;flex:0 0 71%;background:var(--f);display:block;overflow:hidden}.portrait{position:absolute;right:-3cqw;bottom:0;width:33cqw;aspect-ratio:1}.portrait::before{content:"";position:absolute;inset:4% 4% -20%;border-radius:50%;background:var(--orange)}.portrait img{position:relative;width:100%;display:block}
+.infos{position:absolute;inset:4.5cqw 0 4cqw 4.5cqw;display:flex;flex-direction:column}.infos .pour{font-size:14.5cqw;font-weight:800;font-stretch:75%;line-height:.82;color:var(--jaune)}.infos .groupe{font-size:6.6cqw;font-weight:800;font-stretch:75%;line-height:1;margin-top:3cqw}.infos .jour,.infos .lieu{font-size:3.7cqw;font-weight:700;font-stretch:80%;line-height:1.2;max-width:33cqw}.infos .jour{margin-top:auto}
+.talon{flex:1;background:linear-gradient(135deg,#ffdf7e,#f5a800 45%,#ffe9a8 60%,#e89500);color:var(--prune);display:flex;flex-direction:column;justify-content:space-between;padding:4.5cqw 3.5cqw 4cqw 4.5cqw;border-left:3px dashed var(--prune)}.talon .or{font-size:5.6cqw;font-weight:800;font-stretch:75%;line-height:.9}.places{display:grid;gap:.5cqw}.places span{display:flex;justify-content:space-between;align-items:baseline;font-size:4cqw;font-weight:700;font-stretch:80%;line-height:1.05}.places b{font-size:7cqw;font-weight:800;font-stretch:75%}
+.holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.75;background:linear-gradient(115deg,transparent 38%,rgba(255,231,176,.75) 47%,rgba(248,187,203,.5) 52%,rgba(255,176,0,.35) 56%,transparent 64%);background-size:260% 100%;background-position:var(--p,120%) 0}
+#vrais{flex:none;font-size:15px;line-height:1.35;max-width:36em;margin:10px auto 0;text-align:center;text-wrap:balance}
+@media(min-aspect-ratio:1/1){#paire{grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw}.billet{width:100%;max-width:620px}}
+#agrandi{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(29,8,32,.86);padding:16px;cursor:zoom-out}
+.photo{position:absolute;inset:0 0 116px;margin:0;display:grid;place-items:center;z-index:7;cursor:pointer;touch-action:pan-y}.photo .voile{position:absolute;inset:0 0 -116px;background:var(--voile,var(--nuit));opacity:.9}.flash{position:absolute;inset:0 0 -116px;background:#fff;z-index:3;pointer-events:none}
+.tirage{position:relative;background:var(--creme);color:var(--prune);padding:10px 10px 0;border-radius:6px;box-shadow:0 0 0 4px var(--prune)}.cadre{position:relative;overflow:hidden;border-radius:2px}.tirage img{display:block;width:auto;height:auto;max-width:min(84vw,860px);max-height:calc(100svh - var(--nav,84px) - 116px - 138px)}.tirage figcaption{font-size:clamp(18px,2.7svh,26px);font-weight:800;font-stretch:78%;line-height:1.08;padding:10px 4px 12px;text-align:center;text-wrap:balance;contain:inline-size}
+.reflet{position:absolute;inset:-20%;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.65) 49%,rgba(255,255,255,.12) 54%,transparent 60%);opacity:0;pointer-events:none}
+#agrandi .tirage img{max-height:calc(100svh - 130px)}
+#fin{overflow:hidden;background:var(--prune);align-items:center;justify-content:center;text-align:center;gap:26px}#fin>*{position:relative;z-index:1}#feufin{position:absolute!important;z-index:0!important;left:0;right:0;bottom:-6%;width:100%;height:52%;opacity:.95}#compte{font-size:clamp(24px,4svh,40px);line-height:1.05;font-weight:800;font-stretch:76%;color:var(--rose);text-wrap:balance}#fin h2{font-size:min(20vw,17svh);color:var(--jaune);padding:0}#fin .btn{background:var(--rose);color:var(--prune);font-size:19px;min-height:56px}
+</style>
+<style>
+#depart{background:var(--jaune)}#ouvrir{background:var(--nuit);color:var(--creme)}
+.morceaux{flex:1;min-height:0;width:100%;max-width:min(560px,72svh);margin:12px auto 6px;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.morceaux span{display:grid;place-items:center;text-align:center;padding:8px 10px;font-size:min(6vw,3.5svh,32px);line-height:.98;font-weight:800;font-stretch:75%;pointer-events:none;text-wrap:balance}
+.morceaux span:nth-child(1){background:var(--rouge);color:var(--creme);border-radius:22px 0 0 0}.morceaux span:nth-child(2){background:var(--orange);color:var(--prune);border-radius:0 22px 0 0}.morceaux span:nth-child(3){background:var(--rose);color:var(--prune)}.morceaux span:nth-child(4){background:var(--prune);color:var(--jaune)}.morceaux span:nth-child(5){background:var(--jaune);color:var(--prune);}.morceaux span:nth-child(6){background:var(--creme);color:var(--prune);}.morceaux span:nth-child(7){background:var(--orange);color:var(--prune)}.morceaux span:nth-child(8){background:var(--rouge);color:var(--creme)}.morceaux span:nth-child(9){background:#5a2a5e;color:var(--jaune);border-radius:0 0 0 22px}.morceaux span:nth-child(10){background:var(--rose);color:var(--prune);border-radius:0 0 22px 0}
+#depart .morceaux span{font-size:min(15vw,8svh,90px)}#depart .morceaux span:nth-child(5){background:#fff3d6}
+#ouvrir .morceaux span:nth-child(4){background:#5a2a5e}
+@media(min-aspect-ratio:1/1){.morceaux{max-width:min(1160px,150svh);grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr))}.morceaux span{border-radius:0!important}}
+#indice{position:absolute;left:0;right:0;bottom:calc(var(--nav) + 14px);z-index:8;width:min(92vw,520px);margin-inline:auto;background:var(--creme);color:var(--prune);padding:14px 20px 15px;border-radius:12px;text-align:center;pointer-events:none;box-shadow:0 0 0 5px var(--prune)}
+#indice span{display:block;font-size:16px;font-weight:600;line-height:1.2}#indice b{display:block;font-size:clamp(28px,5svh,44px);line-height:1;font-weight:800;font-stretch:75%;margin-top:5px;text-wrap:balance}
+</style>
+
+<section class="page colonne" id="depart" tabindex="-1">
+  <h2>Votre cadeau est en dix morceaux</h2><p class="aide">Chaque jeu vous en rend un, avec un indice. Réunissez-les pour l'ouvrir.</p>
+  <div class="morceaux" aria-hidden="true"></div><svg id="noeud" viewBox="0 0 200 120" aria-hidden="true"><g fill="#C4122F"><path class="boucle" d="M96 62C70 8 14-4 8 34 4 68 60 78 96 66Z"/><path class="boucle" d="M104 62C130 8 186-4 192 34 196 68 140 78 104 66Z"/><path d="M92 64 58 118l22-6 8 8 16-50zM108 64l34 54-22-6-8 8-16-50z" fill="#8e0f24"/></g><path d="M88 60C66 26 32 16 24 36 22 56 60 66 88 64ZM112 60c22-34 56-44 64-24 2 20-36 30-64 28Z" fill="#8e0f24"/><rect x="82" y="44" width="36" height="34" rx="11" fill="#e0304a"/></svg>
+</section>
+
+<section class="page colonne" id="simon" data-jeu tabindex="-1" hidden>
+  <h2>Simon tourne un clip</h2><p class="aide" aria-live="polite">Dites « Action ! », puis gardez la vedette dans le cadre.</p>
+  <div class="arene"><canvas id="tournage" aria-hidden="true"></canvas><div id="hud" aria-hidden="true"><b></b><span id="timecode">00:00</span><div id="pellicule"><i></i></div></div>
+  <button id="clap"><svg viewBox="0 0 200 170" aria-hidden="true"><path d="M8 52h184v106a10 10 0 0 1-10 10H18a10 10 0 0 1-10-10z" fill="#1d0820"/><path d="M8 52h184v20H8z" fill="#FFE7B0"/><path d="M20 72l16-20h22L42 72zM64 72l16-20h22L86 72zM108 72l16-20h22l-16 20zM152 72l16-20h22l-16 20z" fill="#1d0820"/><g class="bras2" transform="rotate(-24 12 44)"><path d="M8 26h184v20H8z" fill="#FFE7B0"/><path d="M36 46 20 26h22l16 20zM80 46 64 26h22l16 20zM124 46l-16-20h22l16 20zM168 46l-16-20h22l16 20z" fill="#1d0820"/></g><text x="100" y="130" text-anchor="middle" font-size="44" font-weight="800" fill="#FFB000">Action !</text></svg></button><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="laurent" data-jeu tabindex="-1" hidden>
+  <h2>Laurent vous sert au bar</h2><p class="aide" aria-live="polite">Gardez le doigt appuyé pour tirer la bière, et relâchez entre les deux traits.</p>
+  <div class="arene"><button id="pompe" aria-label="Tirer la bière, garder appuyé"></button><svg id="bar" viewBox="0 -44 360 444" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <rect x="-400" y="-100" width="1160" height="500" fill="#8e0f24"/><g fill="#5d0a1c"><path d="M-400 118H760v10H-400zM-400 212H760v10H-400z"/></g>
+  <g><path class="fiole" d="M22 58h10v14c8 6 10 12 10 20v26H12V92c0-8 2-14 10-20z" fill="#F2541B"/><path class="fiole" d="M62 48h12v18c8 6 9 14 9 20v32H53V86c0-6 1-14 9-20z" fill="#FFB000"/><path class="fiole" d="M286 52h12v18c8 6 9 14 9 20v28h-30V90c0-6 1-14 9-20z" fill="#F8BBCB"/><path class="fiole" d="M328 62h10v12c8 6 10 12 10 18v26h-30V92c0-6 2-12 10-18z" fill="#FFE7B0"/><path d="M18 168h26l-4 44H22zM60 168h26l-4 44H64zM278 168h26l-4 44h-18zM320 168h26l-4 44h-18z" fill="#FFE7B0" opacity=".45"/><path d="M-60 60h30v58h-30zM-110 70h30v48h-30zM400 60h30v58h-30zM450 72h30v46h-30zM-60 170h26v42h-26zM400 170h26v42h-26z" fill="#F2541B" opacity=".7"/></g>
+  <g class="lampe" data-x="52"><path d="M52-300V-40" stroke="#1d0820" stroke-width="3"/><path d="M32-22L-22 332H126L72-22Z" fill="#FFB000" opacity=".1"/><path d="M30-20Q32-44 52 -44Q72-44 74-20Z" fill="#1d0820"/><path d="M40-20a12 9 0 0 0 24 0z" fill="#FFE7B0"/></g><g class="lampe" data-x="308"><path d="M308-300V-40" stroke="#1d0820" stroke-width="3"/><path d="M288-22L234 332H382L328-22Z" fill="#FFB000" opacity=".1"/><path d="M286-20Q288-44 308 -44Q328-44 330-20Z" fill="#1d0820"/><path d="M296-20a12 9 0 0 0 24 0z" fill="#FFE7B0"/></g><rect x="-400" y="332" width="1160" height="80" fill="#3A0F3D"/><rect x="-400" y="332" width="1160" height="12" fill="#7a4a34"/>
+  <path d="M128 60h104v26a16 16 0 0 1-16 16h-72a16 16 0 0 1-16-16z" fill="#FFE7B0"/><path d="M128 60h104v14H128z" fill="#FFB000"/><path d="M168 100h24v28h-24z" fill="#cfa95a"/><g id="levier"><path d="M172-6h16v62h-16z" fill="#1d0820"/><rect x="164" y="-34" width="32" height="46" rx="14" fill="#C4122F" stroke="#FFE7B0" stroke-width="4"/></g>
+  
+  <g id="verre"><path d="M132 150h96l-10 182h-76z" fill="#fff" opacity=".2"/><clipPath id="cv"><path d="M135 60h90v92l-9 177h-72l-9-177z"/></clipPath><g id="liquide" clip-path="url(#cv)"></g><path d="M132 150h96l-10 182h-76z" fill="none" stroke="#FFE7B0" stroke-width="5" stroke-linejoin="round"/><path d="M146 166l6 138" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/><path id="traits" d="M120 168h24M120 206h24M216 168h24M216 206h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g id="debord" fill="none"></g><text id="pour" x="180" y="290" text-anchor="middle" font-size="22" font-weight="800" fill="#FFF6DF" stroke="#3A0F3D" stroke-width="5" paint-order="stroke">Sabine</text></g>
+  <path id="jet" d="" fill="#FFB000"/>
+  <g id="trinque" opacity="0"><g id="tg"><g transform="translate(122 330)"><path d="M-46-170h92l-10 170h-72z" fill="#fff" opacity=".28"/><path d="M-43-140h86l-8 136h-70z" fill="#FFB000"/><path d="M-10-120v96M14-120v96" stroke="#ffd36b" stroke-width="7" stroke-linecap="round"/><g fill="#FFF6DF"><ellipse cy="-146" rx="48" ry="16"/><circle cx="-26" cy="-158" r="17"/><circle cy="-165" r="20"/><circle cx="26" cy="-157" r="16"/></g><text y="-60" text-anchor="middle" font-size="21" font-weight="800" fill="#3A0F3D">Sabine</text></g></g><g id="td"><g transform="translate(238 330)"><path d="M-46-170h92l-10 170h-72z" fill="#fff" opacity=".28"/><path d="M-43-140h86l-8 136h-70z" fill="#FFB000"/><path d="M-10-120v96M14-120v96" stroke="#ffd36b" stroke-width="7" stroke-linecap="round"/><g fill="#FFF6DF"><ellipse cy="-146" rx="48" ry="16"/><circle cx="-26" cy="-158" r="17"/><circle cy="-165" r="20"/><circle cx="26" cy="-157" r="16"/></g><text y="-60" text-anchor="middle" font-size="21" font-weight="800" fill="#3A0F3D">Papa</text></g></g></g></svg><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="quand" data-jeu tabindex="-1" hidden>
+  <h2>Grattez comme un chat</h2><p class="aide">Il paraît que Papa a un nouveau chapeau.</p>
+  <div id="carte"><img src="img/chat.webp" width="1000" height="1336" alt="Papa, hilare, avec le chat couché sur sa tête"><canvas id="foil" aria-hidden="true"></canvas><svg id="patte" viewBox="0 0 120 190" aria-hidden="true"><path d="M26 190V74C22 26 98 26 94 74V190Z" fill="#fffdf8"/><path d="M94 96V190H70C84 170 88 130 94 96Z" fill="#d9cbb8"/><path d="M26 112q34 16 68 0M26 140q34 16 68 0" stroke="#8d8a94" stroke-width="12" fill="none"/><g fill="#fffdf8" stroke="#d9cbb8" stroke-width="3"><ellipse cx="35" cy="54" rx="17" ry="21"/><ellipse cx="60" cy="44" rx="17" ry="22"/><ellipse cx="85" cy="54" rx="17" ry="21"/></g><g fill="#1d0820"><path d="M30 38l-1-22 11 21zM55 26l3-22 8 22zM80 37l11-21-1 22z"/></g></svg></div>
+  <button class="btn" id="gratter">Révéler sans gratter</button>
+</section>
+
+<section class="page colonne" id="marine" data-jeu tabindex="-1" hidden>
+  <h2>Marine lance la battle</h2><p class="aide" aria-live="polite">Touchez la bonne flèche au moment où elle arrive en bas.</p>
+  <div class="arene"><svg id="danse" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="rayons" fill="#ff6a30"><path d="M150 150L900 62V238Z" transform="rotate(0 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(30 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(60 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(90 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(120 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(150 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(180 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(210 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(240 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(270 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(300 150 150)"/><path d="M150 150L900 62V238Z" transform="rotate(330 150 150)"/></g><circle cx="150" cy="150" r="124" fill="#FFB000"/><g id="dalles"></g><g id="ombres"></g><g id="danseuse"></g></svg><div id="piste" aria-hidden="true"></div><div id="pads"><button class="pad" aria-label="Gauche"><svg viewBox="0 0 60 60" style="transform:rotate(180deg)" aria-hidden="true"><path d="M14 30h28M30 17l14 13-14 13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pad" aria-label="Bas"><svg viewBox="0 0 60 60" style="transform:rotate(90deg)" aria-hidden="true"><path d="M14 30h28M30 17l14 13-14 13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pad" aria-label="Haut"><svg viewBox="0 0 60 60" style="transform:rotate(270deg)" aria-hidden="true"><path d="M14 30h28M30 17l14 13-14 13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pad" aria-label="Droite"><svg viewBox="0 0 60 60" style="transform:rotate(0deg)" aria-hidden="true"><path d="M14 30h28M30 17l14 13-14 13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="benji" data-jeu tabindex="-1" hidden>
+  <h2>Benji soigne Nounours</h2><p class="aide" aria-live="polite">Faites glisser chaque soin au bon endroit.</p>
+  <div class="arene"><svg id="ecg" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="" fill="none" stroke="#C4122F" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><svg id="ours" viewBox="0 0 320 370" aria-hidden="true"><ellipse cx="160" cy="356" rx="120" ry="12" fill="#e3a83c" opacity=".6"/><g id="nounours">
+  <g id="brasG"><ellipse cx="66" cy="222" rx="26" ry="54" transform="rotate(28 66 222)" fill="#a85a2a"/><ellipse cx="50" cy="254" rx="14" ry="13" fill="#F8BBCB"/></g><g id="brasD"><ellipse cx="254" cy="222" rx="26" ry="54" transform="rotate(-28 254 222)" fill="#a85a2a"/><ellipse cx="270" cy="254" rx="14" ry="13" fill="#F8BBCB"/></g>
+  <g fill="#a85a2a"><ellipse cx="108" cy="318" rx="37" ry="42"/><ellipse cx="212" cy="318" rx="37" ry="42"/></g>
+  <g id="ventre"><ellipse cx="160" cy="240" rx="82" ry="86" fill="#c26d35"/><path d="M226 190a82 86 0 0 1-66 136 82 86 0 0 1-50-17 90 90 0 0 0 116-119z" fill="#ab5a28"/><ellipse cx="160" cy="250" rx="51" ry="57" fill="#efc38c"/><path d="M160 196v106M154 214h12M154 236h12M154 258h12M154 280h12" stroke="#d9a566" stroke-width="3.500" stroke-linecap="round"/></g>
+  <g fill="#F8BBCB"><ellipse cx="106" cy="332" rx="20" ry="21"/><ellipse cx="214" cy="332" rx="20" ry="21"/><path d="M91 306a6 6 0 1 1 .1 0M106 301a6 6 0 1 1 .1 0M121 306a6 6 0 1 1 .1 0M199 306a6 6 0 1 1 .1 0M214 301a6 6 0 1 1 .1 0M229 306a6 6 0 1 1 .1 0"/></g>
+  <g id="tete"><g id="oreG"><circle cx="98" cy="46" r="27" fill="#a85a2a"/><circle cx="98" cy="46" r="14" fill="#F8BBCB"/></g><circle cx="222" cy="46" r="27" fill="#a85a2a"/><circle cx="222" cy="46" r="14" fill="#F8BBCB"/><circle cx="160" cy="96" r="75" fill="#c26d35"/><path d="M222 54a75 75 0 0 1-104 104 75 75 0 0 0 104-104z" fill="#ab5a28"/><path d="M146 24q4 10 1 17M160 20q2 11-1 20M173 24q-2 10-4 16" stroke="#a85a2a" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="160" cy="123" rx="38" ry="30" fill="#efc38c"/><path d="M160 116v14" stroke="#3A0F3D" stroke-width="4" stroke-linecap="round"/><path d="M147 104q13-8 26 0 1 9-13 15-14-6-13-15z" fill="#3A0F3D"/><ellipse cx="155" cy="105" rx="4" ry="2" fill="#fff" opacity=".6"/>
+  <g id="yeux"><circle cx="131" cy="86" r="13" fill="#fff"/><circle cx="189" cy="86" r="13" fill="#fff"/><g id="pupilles"><circle cx="131" cy="86" r="8.500" fill="#3A0F3D"/><circle cx="189" cy="86" r="8.500" fill="#3A0F3D"/><circle cx="128" cy="83" r="3" fill="#fff"/><circle cx="186" cy="83" r="3" fill="#fff"/></g></g><g fill="#F2541B" opacity=".35"><ellipse cx="108" cy="116" rx="12" ry="8"/><ellipse cx="212" cy="116" rx="12" ry="8"/></g><path id="moue" d="M140 140Q160 126 180 140" fill="none" stroke="#3A0F3D" stroke-width="5" stroke-linecap="round"/></g></g>
+  <g fill="none" stroke="#C4122F" stroke-width="5" stroke-dasharray="9 8"><circle class="zone" id="z-bandage" cx="160" cy="44" r="25"/><circle class="zone" id="z-thermo" cx="160" cy="135" r="20"/><circle class="zone" id="z-stetho" cx="184" cy="212" r="25"/><circle class="zone" id="z-pansement" cx="108" cy="312" r="25"/></g>
+  <g id="s-bandage" style="display:none"><g fill="none" stroke-linecap="round"><path class="bande" d="M91 62Q160 22 229 66" stroke="#e8dcd0" stroke-width="17"/><path class="bande" d="M97 46Q160 8 224 48" stroke="#fff" stroke-width="17"/><path class="bande" d="M90 58Q160 16 228 58" stroke="#fff" stroke-width="13"/></g><path class="croix" d="M160 22v28M146 36h28" stroke="#C4122F" stroke-width="9" stroke-linecap="round"/></g><g id="s-thermo" style="display:none"><path d="M170 138 222 154" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path class="mercure" d="M178 140 212 151" stroke="#C4122F" stroke-width="5" stroke-linecap="round"/></g><g id="s-stetho" style="display:none"><path d="M116 168C116 204 150 190 184 212" fill="none" stroke="#3A0F3D" stroke-width="7" stroke-linecap="round"/><circle cx="184" cy="212" r="17" fill="#C4122F" stroke="#3A0F3D" stroke-width="5"/></g><g id="s-pansement" style="display:none" ><g transform="rotate(-24 108 312)"><rect x="76" y="299" width="64" height="26" rx="13" fill="#F8BBCB"/><rect x="95" y="299" width="26" height="26" fill="#fff"/></g></g></svg><div id="trousse"><button class="outil" data-o="stetho" aria-label="Stéthoscope"><svg viewBox="0 0 90 90" aria-hidden="true"><path d="M22 12v22a20 20 0 0 0 40 0V12M42 54v8a16 16 0 0 0 30 8" fill="none" stroke="#3A0F3D" stroke-width="7" stroke-linecap="round"/><circle cx="72" cy="64" r="11" fill="#C4122F" stroke="#3A0F3D" stroke-width="4"/></svg><span>Stéthoscope</span></button><button class="outil" data-o="pansement" aria-label="Pansement"><svg viewBox="0 0 90 90" aria-hidden="true"><g transform="rotate(-24 45 45)"><rect x="4" y="30" width="82" height="32" rx="16" fill="#F8BBCB" stroke="#3A0F3D" stroke-width="4"/><rect x="29" y="30" width="32" height="32" fill="#fff"/></g></svg><span>Pansement</span></button><button class="outil" data-o="bandage" aria-label="Bandage"><svg viewBox="0 0 90 90" aria-hidden="true"><rect x="14" y="24" width="50" height="44" rx="8" fill="#fff" stroke="#3A0F3D" stroke-width="4"/><path d="M64 56h18v12H40" fill="#fff" stroke="#3A0F3D" stroke-width="4" stroke-linejoin="round"/><path d="M39 34v24M27 46h24" stroke="#C4122F" stroke-width="8" stroke-linecap="round"/></svg><span>Bandage</span></button><button class="outil" data-o="thermo" aria-label="Thermomètre"><svg viewBox="0 0 90 90" aria-hidden="true"><path d="M22 68 68 22" stroke="#3A0F3D" stroke-width="22" stroke-linecap="round"/><path d="M22 68 68 22" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M24 66 50 40" stroke="#C4122F" stroke-width="7" stroke-linecap="round"/></svg><span>Thermomètre</span></button></div><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="groupe" data-jeu tabindex="-1" hidden>
+  <h2>Allumez les cinq projecteurs</h2><p class="aide" aria-live="polite">Quelqu'un attend sous chacun d'eux.</p>
+  <div id="plateau"></div>
+</section>
+
+<section class="page colonne" id="romane" data-jeu tabindex="-1" hidden>
+  <h2>Romane vous fait les ongles</h2><p class="aide" aria-live="polite">Au salon de Faulquemont, choisissez un vernis et frottez chaque ongle.</p>
+  <div class="arene"><svg id="main" viewBox="110 0 560 860" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g id="corolle" fill="#FFE7B0"><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(0)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(36)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(72)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(108)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(144)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(180)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(216)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(252)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(288)"/><ellipse cx="0" cy="-250" rx="92" ry="120" transform="rotate(324)"/><circle r="270"/></g><circle cx="385" cy="520" r="232" fill="#fff3d6"/><g id="paume"><image href="img/main.webp" width="768" height="1024"/><g id="ongles"></g></g><g id="pinceau" style="opacity:0"><path class="poil touffe" d="M-9-2C0 9 0 9 9-2L8-34H-8Z" fill="#C4122F"/><path d="M-8-32H8l1-16H-9Z" fill="#FFB000"/><path d="M-9-48H9l6-128q0-8-8-8h-14q-8 0-8 8Z" fill="#1d0820"/><path d="M-6-60l-4-108" stroke="#7a4a80" stroke-width="4" stroke-linecap="round"/></g></svg><div id="flacons"><button class="flacon" data-c="#C4122F" aria-pressed="true" aria-label="Vernis rouge"><svg viewBox="0 0 50 84" aria-hidden="true"><path d="M16 2h18l3 36H13z" fill="#1d0820"/><rect x="4" y="38" width="42" height="42" rx="11" fill="#C4122F"/><path d="M12 48v20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/></svg></button><button class="flacon" data-c="#F2541B" aria-pressed="false" aria-label="Vernis orange"><svg viewBox="0 0 50 84" aria-hidden="true"><path d="M16 2h18l3 36H13z" fill="#1d0820"/><rect x="4" y="38" width="42" height="42" rx="11" fill="#F2541B"/><path d="M12 48v20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/></svg></button><button class="flacon" data-c="#8a2f92" aria-pressed="false" aria-label="Vernis violet"><svg viewBox="0 0 50 84" aria-hidden="true"><path d="M16 2h18l3 36H13z" fill="#1d0820"/><rect x="4" y="38" width="42" height="42" rx="11" fill="#8a2f92"/><path d="M12 48v20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/></svg></button><button class="flacon" data-c="#1d0820" aria-pressed="false" aria-label="Vernis nuit"><svg viewBox="0 0 50 84" aria-hidden="true"><path d="M16 2h18l3 36H13z" fill="#1d0820"/><rect x="4" y="38" width="42" height="42" rx="11" fill="#1d0820"/><path d="M12 48v20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/></svg></button></div><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="pauline" data-jeu tabindex="-1" hidden>
+  <h2>Pauline adore Metz</h2><p class="aide" aria-live="polite">Touchez le bon monument.</p>
+  <div class="arene"><svg id="astres" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><div id="ville"><i id="soleil"></i><div id="nuages" aria-hidden="true"><i></i><i></i><i></i></div><svg id="loin" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 188h40v-22h26v30h44v-52h20v-22h12v22h20v40h50v-26h30v38h46v-60h34v44h40v-18h38v12h40v-14h40v-22h26v30h44v-52h20v-22h12v22h20v40h50v-26h30v38h46v-60h34v44h40v-18h38v26H800V300H0z" fill="#e24a17" opacity=".75"/></svg><svg id="fondville" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 214h24v-40h30v26h22v-46h34v60h18v-32h40v22h26v-52h30v44h24v-24h34v32h22v-56h32v40h30v-22h34v48h24v-40h30v26h22v-46h34v60h18v-32h40v22h26v-52h30v44h24v-24h34v32h22v-56h32v40h30v-22h34V300H0z" fill="#d8420f"/></svg><button class="monument" data-m="cathedrale" aria-label="Cathédrale Saint-Étienne"><svg viewBox="-6 -10 212 256" aria-hidden="true"><path d="M34 238V118l66-34 66 34v120z" fill="#F3C05A"/><path d="M166 118v120h-22V107z" fill="#D79A35"/><path d="M26 92 100 46l74 46-8 30-66-34-66 34z" fill="#8fa39a"/><path d="M122 238V84h34v154z" fill="#F3C05A"/><path d="M146 84h10v154h-10z" fill="#D79A35"/><path d="M118 84 139 2l21 82z" fill="#D79A35"/><path d="M118 84l5-22 6 22zM149 84l5-22 6 22z" fill="#F3C05A"/><path d="M139-8V8" stroke="#7a4a1a" stroke-width="3"/><path d="M130 148V109.0a9.0 9.0 0 0 1 18 0V148z" fill="#7a4a1a"/><path d="M130 204V173.0a9.0 9.0 0 0 1 18 0V204z" fill="#7a4a1a"/><circle cx="82" cy="136" r="21" fill="#7a4a1a"/><circle cx="82" cy="136" r="14" fill="#C4122F"/><path d="M82 122v28M68 136h28M72 126l20 20M92 126l-20 20" stroke="#F3C05A" stroke-width="2.5"/><path d="M44 212V177.0a7.0 7.0 0 0 1 14 0V212z" fill="#7a4a1a"/><path d="M66 238V200.0a16.0 16.0 0 0 1 32 0V238z" fill="#7a4a1a"/><path d="M104 212V176.0a6.0 6.0 0 0 1 12 0V212z" fill="#7a4a1a"/><path d="M22 238V136l12-10v112zM10 238V166l12-10v82z" fill="#D79A35"/><path d="M22 136l6-20 6 20zM10 166l6-20 6 20z" fill="#F3C05A"/></svg></button><button class="monument" data-m="pompidou" aria-label="Centre Pompidou-Metz"><svg viewBox="-6 -10 212 256" aria-hidden="true"><path d="M108 0 104 90h9z" fill="#C4122F"/><path d="M36 238V176h130v62z" fill="#3A0F3D"/><path d="M46 186h26v52H46zM80 186h26v52H80zM114 186h26v52h-26z" fill="#FFE7B0" opacity=".5"/><path d="M8 118h70v20H8zM128 136h68v20h-68zM58 96h84v18H58z" fill="#d9d3c7"/><path d="M8 118h10v20H8zM186 136h10v20h-10zM58 96h10v18H58z" fill="#3A0F3D"/><path d="M-4 176C18 150 28 156 44 130 62 100 84 90 108 82c26 10 40 26 56 44 16 20 24 22 40 48-20-8-30 2-40 34-8-28-18-36-34-34-20 2-26 18-32 40-6-26-16-40-32-40-18 0-24 14-30 36-6-28-16-40-40-34z" fill="#FFFDF6"/><g fill="none" stroke="#cbb98f" stroke-width="2.4"><path d="M24 164C60 150 74 118 108 86M52 170c24-20 40-50 56-84M108 86c4 34 22 60 44 82M108 86c16 34 38 56 70 72M44 134c40 14 90 12 122-6M26 154c50 16 110 14 154-2M66 108c26 10 58 10 82 0"/></g></svg></button><button class="monument" data-m="temple" aria-label="Temple Neuf"><svg viewBox="-6 -10 212 256" aria-hidden="true"><path d="M20 238v-88l34-24 34 24v88zM112 238v-88l34-24 34 24v88z" fill="#8d7f92"/><path d="M14 152l40-30 40 30-6 8-34-24-34 24zM106 152l40-30 40 30-6 8-34-24-34 24z" fill="#6d5f74"/><path d="M62 238V100h76v138z" fill="#8d7f92"/><path d="M120 100h18v138h-18z" fill="#6d5f74"/><path d="M54 104 100 22l46 82z" fill="#6d5f74"/><path d="M100 22l46 82h-24z" fill="#574a60"/><path d="M100 4v20M92 12h16" stroke="#3A0F3D" stroke-width="4"/><path d="M20 238V122h18v116zM162 238V122h18v116z" fill="#6d5f74"/><path d="M16 124l13-34 13 34zM158 124l13-34 13 34z" fill="#574a60"/><path d="M74 142V119.0a7.0 7.0 0 0 1 14 0V142z" fill="#3A0F3D"/><path d="M93 142V119.0a7.0 7.0 0 0 1 14 0V142z" fill="#3A0F3D"/><path d="M112 142V119.0a7.0 7.0 0 0 1 14 0V142z" fill="#3A0F3D"/><path d="M80 238V206.0a20.0 20.0 0 0 1 40 0V238z" fill="#3A0F3D"/><circle cx="100" cy="166" r="12" fill="#3A0F3D"/><circle cx="100" cy="166" r="7" fill="#FFB000"/><path d="M46 212V183.0a7.0 7.0 0 0 1 14 0V212z" fill="#3A0F3D"/><path d="M140 212V183.0a7.0 7.0 0 0 1 14 0V212z" fill="#3A0F3D"/><path d="M0 238q100-14 200 0v6H0z" fill="#5d8a4a"/></svg></button><button class="monument" data-m="porte" aria-label="Porte des Allemands"><svg viewBox="-6 -10 212 256" aria-hidden="true"><path d="M58 238V128h84v110z" fill="#F3C05A"/><path d="M58 128v-14h12v8h12v-8h12v8h12v-8h12v8h12v-8h12v14z" fill="#D79A35"/><path d="M8 238V104h54v134zM138 238V104h54v134z" fill="#F3C05A"/><path d="M44 104h18v134H44zM174 104h18v134h-18z" fill="#D79A35"/><path d="M0 106 35 30l35 76zM130 106l35-76 35 76z" fill="#6b4a5e"/><path d="M35 30l35 76H50zM165 30l35 76h-20z" fill="#54384a"/><path d="M35 30V14l16 6-16 6M165 30V14l16 6-16 6" fill="#C4122F" stroke="#7a4a1a" stroke-width="3"/><path d="M80 238V192.0a20.0 20.0 0 0 1 40 0V238z" fill="#7a4a1a"/><path d="M88 176v62M100 172v66M112 176v62M80 200h40M80 218h40" stroke="#D79A35" stroke-width="3"/><path d="M26 128h10v26H26zM156 128h10v26h-10zM26 180h10v26H26zM156 180h10v26h-10zM94 142h12v18H94z" fill="#7a4a1a"/></svg></button></div><div id="moselle" aria-hidden="true"><svg id="vagues2" viewBox="0 0 1560 40" preserveAspectRatio="none"><path d="M0 14q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0V40H0z" fill="#7a1a5a"/></svg><svg id="vagues" viewBox="0 0 1560 40" preserveAspectRatio="none"><path d="M0 14q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0q15-14 30 0t30 0V40H0z" fill="#3A0F3D"/></svg><div id="reflets"></div><svg id="bateau" viewBox="0 0 170 90"><path d="M6 52h158l-22 32H30z" fill="#C4122F"/><path d="M6 52h158l-5 8H11z" fill="#FFE7B0"/><path d="M46 28h70v24H46z" fill="#FFE7B0"/><path d="M54 34h14v11H54zM74 34h14v11H74zM94 34h14v11H94z" fill="#3A0F3D"/><path d="M52 28V12h16v16z" fill="#3A0F3D"/><path id="fanion" d="M128 6l28 9-28 9Z" fill="#FFB000" stroke="#1d0820" stroke-width="3" stroke-linejoin="round"/><path d="M128 52V4" stroke="#1d0820" stroke-width="4" stroke-linecap="round"/></svg></div><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="premier" data-jeu tabindex="-1" hidden>
+  <h2>Faites applaudir Papa</h2><p class="aide" id="ovation" aria-live="polite">Tapez vite sur lui pour remplir l'applaudimètre.</p>
+  <div id="jauge" aria-hidden="true"><i></i></div>
+  <div id="fosse"><div class="copains" id="c1" aria-hidden="true"><img src="img/s-romane-simon.webp" alt=""></div><div class="copains" id="c2" aria-hidden="true"><img src="img/s-pauline-laurent.webp" alt=""></div><button id="fan" aria-label="Faire applaudir Papa"><span id="papa"><img class="bras" src="img/p-ombre.webp" alt=""><img src="img/p-corps.webp" width="792" height="629" alt="Papa applaudit au premier rang"><img class="bras" src="img/p-bras.webp" alt=""><img src="img/p-main.webp" alt=""></span></button><svg id="foule" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+</section>
+
+<section class="page colonne" id="raphael" data-jeu tabindex="-1" hidden>
+  <h2>Papy, trouve Raphaël !</h2><p class="aide" aria-live="polite">Il s'est caché dans les coulisses. Regarde bien qui bouge.</p>
+  <div class="arene"><div id="coulisses"><button class="planque" aria-label="Cachette 1"><span class="fond"></span><svg class="objet" viewBox="0 0 120 142" aria-hidden="true"><path d="M8 40h104v100H8z" fill="#3A0F3D"/><circle cx="60" cy="92" r="38" fill="#7a4a80"/><circle cx="60" cy="92" r="14" fill="#1d0820"/><path d="M16 48h88" stroke="#FFB000" stroke-width="6" stroke-dasharray="8 8"/></svg></button><button class="planque" aria-label="Cachette 2"><span class="fond"></span><svg class="objet" viewBox="0 0 120 142" aria-hidden="true"><path d="M14 52q0-22 22-22h48q22 0 22 22v88H14z" fill="#C4122F"/><path d="M0 84q0-14 14-14t14 14v26h64V84q0-14 14-14t14 14v56H0z" fill="#8e0f24"/></svg></button><button class="planque" aria-label="Cachette 3"><span class="fond"></span><svg class="objet" viewBox="0 0 120 142" aria-hidden="true"><circle cx="60" cy="88" r="54" fill="#FFB000"/><circle cx="60" cy="88" r="42" fill="#FFF6DF"/><path d="M18 128 6 142M102 128l12 14" stroke="#3A0F3D" stroke-width="8" stroke-linecap="round"/><path d="M60 62C76 78 80 92 74 102 66 112 54 112 46 102 40 92 50 82 60 62Z" fill="#F2541B"/></svg></button><button class="planque" aria-label="Cachette 4"><span class="fond"></span><svg class="objet" viewBox="0 0 120 142" aria-hidden="true"><path d="M8 62h104v78H8z" fill="#7a4a34"/><path d="M8 46h104v22H8z" fill="#9c6146"/><path d="M24 46v94M96 46v94" stroke="#3A0F3D" stroke-width="8"/><rect x="48" y="60" width="24" height="20" rx="4" fill="#FFB000"/></svg></button><button class="planque" aria-label="Cachette 5"><span class="fond"></span><svg class="objet" viewBox="0 0 120 142" aria-hidden="true"><path d="M34 92h52l-8 48H42z" fill="#F2541B"/><g fill="#3d7a46"><path d="M60 96C20 92 4 66 6 38c30 4 50 26 54 58z"/><path d="M60 96c40-4 56-30 54-58-30 4-50 26-54 58z"/></g><path d="M60 96C42 76 42 48 60 26c18 22 18 50 0 70z" fill="#559a5e"/></svg></button><button class="planque" aria-label="Cachette 6"><span class="fond"></span><svg class="objet" viewBox="0 0 120 142" aria-hidden="true"><path d="M4 34h112v106H4z" fill="#5a2a5e"/><path d="M18 34v106M36 34v106M54 34v106M72 34v106M90 34v106M106 34v106" stroke="#3A0F3D" stroke-width="5"/><path d="M0 26h120v12H0z" fill="#FFB000"/></svg></button></div><div hidden><img id="petit" src="img/s-raphael.webp" alt="" width="524" height="430"></div><div class="verdict" hidden></div></div>
+</section>
+
+<section class="page colonne" id="ouvrir" data-jeu tabindex="-1" hidden>
+  <h2>Alors, vous avez deviné ?</h2><p class="aide" aria-live="polite">Gardez le doigt appuyé sur le cadeau pour y mettre le feu.</p>
+  <button class="morceaux" id="paquet" aria-label="Ouvrir le cadeau, garder appuyé"></button>
+</section>
+
+<section id="hero" class="page" tabindex="-1" hidden>
+  <h1 aria-label="Feu! Chatterton"><span class="r feu" aria-hidden="true">Feu!</span><span class="r chat" aria-hidden="true">Chatterton</span></h1>
+  <div id="scenefeu"><canvas id="feu" aria-hidden="true"></canvas><button id="couple" aria-label="Sabine et Papa devant la flamme"><img src="img/s-beaux.webp" width="668" height="1114" alt="Papa et Sabine, tout sourire"></button><svg id="fosse2" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <div id="ruban"><p>Sabine et Papa, ce concert est pour vous</p></div>
+</section>
+
+<section class="page colonne" id="billets" tabindex="-1" hidden><h2>Deux places, catégorie Or</h2><p class="aide">Inclinez-les, l'or attrape la lumière.</p><div id="fente" aria-hidden="true"></div><div id="paire"><button class="billet" data-n="Sabine" style="--f:var(--rouge);--e:var(--creme)" aria-label="Billet de Sabine, Feu! Chatterton, dimanche 31 janvier 2027 à 19 h, Zénith de Strasbourg, catégorie Or, gradin 1, porte 15, rang G"><span class="recto"><span class="corps"><span class="portrait"><img src="img/t-sabine.webp" alt=""></span><span class="infos"><span class="pour">Sabine</span><span class="groupe">Feu! Chatterton</span><span class="jour">Dimanche, 19 h<br>31 janvier 2027</span><span class="lieu">Zénith de Strasbourg</span></span></span><span class="talon"><span class="or">Catégorie Or</span><span class="places"><span>Gradin <b>1</b></span><span>Porte <b>15</b></span><span>Rang <b>G</b></span></span></span><i class="holo"></i></span></button><button class="billet" data-n="Papa" style="--f:var(--prune);--e:var(--creme)" aria-label="Billet de Papa, Feu! Chatterton, dimanche 31 janvier 2027 à 19 h, Zénith de Strasbourg, catégorie Or, gradin 1, porte 15, rang G"><span class="recto"><span class="corps"><span class="portrait"><img src="img/t-papa.webp" alt=""></span><span class="infos"><span class="pour">Papa</span><span class="groupe">Feu! Chatterton</span><span class="jour">Dimanche, 19 h<br>31 janvier 2027</span><span class="lieu">Zénith de Strasbourg</span></span></span><span class="talon"><span class="or">Catégorie Or</span><span class="places"><span>Gradin <b>1</b></span><span>Porte <b>15</b></span><span>Rang <b>G</b></span></span></span><i class="holo"></i></span></button></div><p id="vrais">Ces deux-là sont pour le plaisir. Les vrais billets, avec le code d'entrée, vous seront remis à part.</p></section>
+
+<section class="page colonne" id="qui" tabindex="-1" hidden><h2>Un cadeau de</h2><div id="noms">
+  <button class="bande" style="--f:var(--orange)" data-photo="romane-simon" aria-label="Romane et Simon, voir la photo"><img src="img/s-romane-simon.webp" alt=""><span><b>Romane</b><b>Simon</b></span></button>
+  <button class="bande inv" style="--f:var(--rose);--e:var(--prune)" data-photo="pauline-laurent" aria-label="Pauline et Laurent, voir la photo"><img src="img/s-pauline-laurent.webp" alt=""><span><b>Pauline</b><b>Laurent</b></span></button>
+  <button class="bande large" style="--f:var(--jaune);--e:var(--prune)" data-photo="marine-benji-raphael" aria-label="Marine, Benji et Raphaël, voir la photo"><img src="img/s-trio.webp" alt=""><span><b>Marine</b><b>Benji</b><b>Raphaël</b></span></button>
+</div></section>
+
+<section class="page colonne" id="disques" tabindex="-1" hidden><h2>D'ici là, révisez</h2><p class="aide">Faites tourner les albums du groupe.</p><div id="bac"></div></section>
+
+<section class="page colonne" id="fin" tabindex="-1" hidden><canvas id="feufin" aria-hidden="true"></canvas><h2><span class="w">Rendez-vous</span> devant la scène</h2><p id="compte"></p><button class="btn" id="rejouer">Rallumer l'allumette</button><p id="note">La musique du site est une création originale, pas un morceau du groupe. Le vrai, ce sera en vrai.</p></section>
+<div id="indice" role="status" hidden><span></span><b></b></div>
+<nav id="nav" aria-label="Pages du cadeau"><button id="retour" aria-label="Page précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><div id="pas" aria-hidden="true"></div><button id="suite"><span>Continuer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></nav>
+</main>
+
+<script src="gsap.min.js"></script>
+<script src="son.js?v=1"></script>
+<script src="feu.js?v=1"></script>
+<script src="intro.js?v=1"></script>
+<script src="jeux.js?v=1"></script>
+<script src="site.js?v=1"></script>
+</body>
+</html>
