@@ -1,5 +1,9 @@
 # Fuze Arena — notes pour Claude
 
+> **Le jeu est FERMÉ depuis le 25/12/2026** (demande du propriétaire). `index.html` n'affiche plus que « Le jeu est fermé », et les tables du jeu
+> sont effacées de Supabase. Les mini-sites (`foot/`, `bayonne/`, `noel/`…) restent en ligne : ne pas y toucher. La base Supabase « fuze-arena » sert aussi à d'autres applis
+> du propriétaire (`maison_`, `essai_`, `b24_`…) : ne jamais la supprimer. Tout ce qui suit décrit l'ancien jeu.
+
 Jeu RPG mobile (PWA) en JavaScript pur, sans étape de build. Le propriétaire parle français et
 n'est pas développeur : répondre en français, simplement, sans jargon.
 
